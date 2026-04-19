@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTI Business Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#162233;--navy3:#1e3048;
+  --teal:#00b4a0;--teal2:#00967f;
+  --amber:#f5a623;--red:#e05252;--green:#3db88a;--purple:#7c6af7;
+  --text1:#f0f4f8;--text2:#8fa3ba;--text3:#4d6b85;
+  --border:rgba(255,255,255,.07);--card:#162233;--card2:#1a2a3d;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--sans);background:var(--navy);color:var(--text1);font-size:13px}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:18px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sb-icon{width:32px;height:32px;background:var(--teal);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-logo-text{font-size:14px;font-weight:600}
+.sb-logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.sb-nav{padding:10px 0;flex:1}
+.sb-sec{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:12px 20px 5px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:all .12s;user-select:none}
+.sb-item:hover{color:var(--text1);background:rgba(255,255,255,.04)}
+.sb-item.on{color:var(--teal);background:rgba(0,180,160,.08);border-left-color:var(--teal);font-weight:500}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;opacity:.75}
+.sb-item.on svg{opacity:1}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+.sb-new{margin-left:auto;font-size:9px;font-weight:600;background:rgba(0,180,160,.15);color:var(--teal);padding:1px 6px;border-radius:8px}
+.sb-footer{padding:14px 20px;border-top:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:10px}
+.sb-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-name{font-size:12px;font-weight:500}
+.sb-role{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:50px;background:var(--navy2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.tb-crumb{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.tb-sep{color:var(--text3);font-size:10px}
+.tb-cur{color:var(--text1);font-weight:500}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-btn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all .12s;display:inline-flex;align-items:center;gap:6px}
+.tb-btn:hover{color:var(--text1);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+.tb-btn.prim{background:var(--teal);border-color:var(--teal);color:#fff}
+.tb-btn.prim:hover{background:var(--teal2)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* CONTENT */
+.content{flex:1;overflow:hidden;position:relative}
+.content iframe{width:100%;height:100%;border:none;display:block}
+
+/* LOADER */
+.loader{position:absolute;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:50;transition:opacity .25s}
+.loader.gone{opacity:0;pointer-events:none}
+.spin{width:34px;height:34px;border:2px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:rot .75s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.loader-lbl{font-size:12px;color:var(--text3)}
+
+/* HOME */
+.home{display:none;flex:1;overflow-y:auto;padding:40px;height:100%}
+.home.show{display:block}
+.home-hero{text-align:center;max-width:560px;margin:0 auto 44px;padding-top:16px}
+.h-eye{font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.h-title{font-size:34px;font-weight:600;letter-spacing:-.6px;line-height:1.2;margin-bottom:12px}
+.h-title em{color:var(--teal);font-style:normal}
+.h-sub{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:26px}
+.h-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hbtn{border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);padding:10px 20px;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
+.hbtn-p{background:var(--teal);color:#fff}.hbtn-p:hover{background:var(--teal2)}
+.hbtn-s{background:var(--card2);color:var(--text2);border:1px solid var(--border)}.hbtn-s:hover{color:var(--text1)}
+
+.stats-row{display:flex;gap:0;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:36px;overflow:hidden}
+.stat{flex:1;padding:18px;text-align:center;border-right:1px solid var(--border)}
+.stat:last-child{border:none}
+.stat-n{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--teal);letter-spacing:-.5px}
+.stat-l{font-size:10px;color:var(--text3);margin-top:4px}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:9px}
+.mcard:hover{border-color:rgba(0,180,160,.4);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.mcard:hover .marr{transform:translateX(3px);color:var(--teal)}
+.m-top{display:flex;justify-content:space-between;align-items:flex-start}
+.m-ico{font-size:24px}
+.m-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px}
+.m-title{font-size:14px;font-weight:600;letter-spacing:-.2px}
+.m-desc{font-size:11px;color:var(--text2);line-height:1.6;flex:1}
+.m-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
+.m-tags{display:flex;gap:5px;flex-wrap:wrap}
+.m-ftag{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500}
+.marr{font-size:13px;color:var(--text3);transition:all .15s}
+
+/* color sets */
+.ct .m-tag,.ct .m-ftag{background:rgba(0,180,160,.12);color:var(--teal)}
+.ca .m-tag,.ca .m-ftag{background:rgba(245,166,35,.12);color:var(--amber)}
+.cg .m-tag,.cg .m-ftag{background:rgba(61,184,138,.12);color:var(--green)}
+.cp .m-tag,.cp .m-ftag{background:rgba(124,106,247,.12);color:var(--purple)}
+.cr .m-tag,.cr .m-ftag{background:rgba(224,82,82,.12);color:var(--red)}
+.cb .m-tag,.cb .m-ftag{background:rgba(59,130,246,.12);color:#3b82f6}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.sidebar{display:none}.mgrid{grid-template-columns:1fr}.home{padding:20px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-icon">PTI</div>
+    <div><div class="sb-logo-text">PTI Business</div><div class="sb-logo-sub">HR Portal v1.0</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Tổng quan</div>
+    <div class="sb-item on" data-p="home" data-l="Trang chủ" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".3"/></svg>
+      Trang chủ
+    </div>
+    <div class="sb-item" data-p="pti_hr_dashboard.html" data-l="Dashboard" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 12l4-4 3 3 5-7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Dashboard tổng quan
+    </div>
+
+    <div class="sb-sec">Bồi thường</div>
+    <div class="sb-item" data-p="pti_claim_screens.html" data-l="Bồi thường" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 5.5h4M5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Quản lý bồi thường
+      <span class="sb-badge">18</span>
+    </div>
+
+    <div class="sb-sec">Quản lý</div>
+    <div class="sb-item" data-p="pti_members_analytics.html" data-l="Thành viên" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 7l2 2 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Thành viên & Analytics
+    </div>
+
+    <div class="sb-sec">Hợp đồng</div>
+    <div class="sb-item" data-p="pti_renewal_flow.html" data-l="Tái tục 2026" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M13 8A5 5 0 1 1 3.5 4.5M3 2v3h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tái tục hợp đồng
+      <span class="sb-new">2026</span>
+    </div>
+    <div class="sb-item" data-p="pti_group2_3.html" data-tab="invoice" data-l="Phí & Hóa đơn" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 7h14" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="9" width="3" height="2" rx=".5" fill="currentColor"/></svg>
+      Phí & Hóa đơn
+    </div>
+
+    <div class="sb-sec">Insights</div>
+    <div class="sb-item" data-p="pti_group2_3.html" data-tab="wellness" data-l="Wellness" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2c-1.5 0-3 1-3.5 2.5C3 3 1 4 1 6c0 3 7 8 7 8s7-5 7-8c0-2-2-3-3.5-1.5C11 3 9.5 2 8 2z" stroke="currentColor" stroke-width="1.3"/></svg>
+      Wellness Dashboard
+    </div>
+
+    <div class="sb-sec">Hệ thống</div>
+    <div class="sb-item" data-p="pti_group2_3.html" data-tab="notif" data-l="Thông báo" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 015 5v3l1 2H2l1-2V7a5 5 0 015-5zM6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Thông báo
+      <span class="sb-badge">7</span>
+    </div>
+    <div class="sb-item" data-p="pti_core_completion.html" data-tab="settings" data-l="Settings" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Settings & Phân quyền
+    </div>
+    <div class="sb-item" data-p="pti_core_completion.html" data-tab="onboarding" data-l="Onboarding" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2a4 4 0 100 8A4 4 0 008 2zM2 14c0-2.2 2.7-4 6-4s6 1.8 6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10 6l2 2-5 5-3-3 1.5-1.5 1.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Onboarding
+    </div>
+    <div class="sb-item" data-p="pti_group2_3.html" data-tab="api" data-l="API & Tích hợp" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="3" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="3" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h3l2-4M8 8h2l1 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      API & Tích hợp
+    </div>
+    <div class="sb-item" data-p="pti_core_completion.html" data-tab="mobile" data-l="Mobile Responsive" onclick="go(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="4" y="1" width="8" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="12" r=".8" fill="currentColor"/></svg>
+      Mobile Responsive
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-av">TH</div>
+    <div><div class="sb-name">Trần Thị Hương</div><div class="sb-role">HR Manager · Cty ABC</div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-crumb">
+      <span>PTI Business</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-cur" id="tb-cur">Trang chủ</span>
+    </div>
+    <div class="tb-right">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--teal)">
+        <div class="live-dot"></div>BHG-2025-0042 · Hiệu lực
+      </div>
+      <button class="tb-btn" onclick="go(document.querySelector('[data-tab=notif]'))">
+        🔔 <span style="background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700;margin-left:2px">7</span>
+      </button>
+      <button class="tb-btn prim" onclick="go(document.querySelector('[data-p=\'pti_claim_screens.html\']:not([data-tab])'))">
+        + Nộp claim mới
+      </button>
+    </div>
+  </div>
+
+  <div class="content" id="cnt">
+    <!-- Loader -->
+    <div class="loader gone" id="ldr">
+      <div class="spin"></div>
+      <div class="loader-lbl" id="ldr-lbl">Đang tải...</div>
+    </div>
+
+    <!-- Home -->
+    <div class="home show" id="home">
+      <div class="home-hero">
+        <div class="h-eye">PTI Insurance · HR Portal</div>
+        <div class="h-title">Quản lý bảo hiểm nhóm<br><em>toàn diện cho HR</em></div>
+        <div class="h-sub">Bồi thường 48h · Thành viên · Analytics · Tái tục · Wellness · API — chọn module từ thanh bên hoặc nhấn nhanh bên dưới.</div>
+        <div class="h-cta">
+          <button class="hbtn hbtn-p" onclick="go(document.querySelector('[data-p=\'pti_hr_dashboard.html\']'))">📊 Mở Dashboard</button>
+          <button class="hbtn hbtn-s" onclick="go(document.querySelector('[data-p=\'pti_claim_screens.html\']:not([data-tab])'))">📋 Claim →</button>
+          <button class="hbtn hbtn-s" onclick="go(document.querySelector('[data-p=\'pti_renewal_flow.html\']'))">🔄 Tái tục 2026 →</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="stat-n">487</div><div class="stat-l">Thành viên</div></div>
+        <div class="stat"><div class="stat-n">63%</div><div class="stat-l">Loss ratio YTD</div></div>
+        <div class="stat"><div class="stat-n">18</div><div class="stat-l">Claim đang xử lý</div></div>
+        <div class="stat"><div class="stat-n">180</div><div class="stat-l">Ngày còn hạn HĐ</div></div>
+        <div class="stat"><div class="stat-n">7</div><div class="stat-l">Module hoàn chỉnh</div></div>
+      </div>
+
+      <div class="mgrid">
+        <div class="mcard ct" onclick="go(document.querySelector('[data-p=\'pti_hr_dashboard.html\']'))">
+          <div class="m-top"><div class="m-ico">📊</div><span class="m-tag">Core</span></div>
+          <div class="m-title">Dashboard tổng quan</div>
+          <div class="m-desc">KPI cards, danh sách claim, utilization quyền lợi, biểu đồ phí vs bồi thường 6 tháng.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">KPI</span><span class="m-ftag">Claims</span><span class="m-ftag">Charts</span></div><span class="marr">→</span></div>
+        </div>
+        <div class="mcard ca" onclick="go(document.querySelector('[data-p=\'pti_claim_screens.html\']:not([data-tab])'))">
+          <div class="m-top"><div class="m-ico">📋</div><span class="m-tag">Core</span></div>
+          <div class="m-title">Quản lý bồi thường</div>
+          <div class="m-desc">Danh sách claim SLA 48h, chi tiết timeline + AI scoring, wizard 4 bước OCR hóa đơn tự động.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">48h SLA</span><span class="m-ftag">OCR</span><span class="m-ftag">Wizard</span></div><span class="marr">→</span></div>
+        </div>
+        <div class="mcard cg" onclick="go(document.querySelector('[data-p=\'pti_members_analytics.html\']'))">
+          <div class="m-top"><div class="m-ico">👥</div><span class="m-tag">Core</span></div>
+          <div class="m-title">Thành viên & Analytics</div>
+          <div class="m-desc">CRUD thành viên, bulk Excel upload, chọn gói + toggle quyền lợi. Analytics drill-down 7 module.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">CRUD</span><span class="m-ftag">Bulk</span><span class="m-ftag">Drill-down</span></div><span class="marr">→</span></div>
+        </div>
+        <div class="mcard cp" onclick="go(document.querySelector('[data-p=\'pti_renewal_flow.html\']'))">
+          <div class="m-top"><div class="m-ico">🔄</div><span class="m-tag">Core</span></div>
+          <div class="m-title">Tái tục hợp đồng 2026</div>
+          <div class="m-desc">Wizard 4 bước: xem đề xuất, đàm phán với price calc real-time, ký điện tử + OTP verification.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">Negotiate</span><span class="m-ftag">E-sign</span><span class="m-ftag">OTP</span></div><span class="marr">→</span></div>
+        </div>
+        <div class="mcard cb" onclick="go(document.querySelector('[data-p=\'pti_core_completion.html\']:not([data-tab])'))">
+          <div class="m-top"><div class="m-ico">⚙️</div><span class="m-tag">Core</span></div>
+          <div class="m-title">Settings & Onboarding</div>
+          <div class="m-desc">Settings 8 panels, permission matrix RBAC, 2FA, audit log. Mobile 375px demo. Onboarding wizard + tour.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">Permissions</span><span class="m-ftag">Mobile</span><span class="m-ftag">Tour</span></div><span class="marr">→</span></div>
+        </div>
+        <div class="mcard cr" onclick="go(document.querySelector('[data-tab=notif]'))">
+          <div class="m-top"><div class="m-ico">🚀</div><span class="m-tag">Advanced</span></div>
+          <div class="m-title">Notif · Invoice · Wellness · API</div>
+          <div class="m-desc">Notification inbox, phí & hóa đơn VAT, wellness dashboard ẩn danh, API docs với syntax highlighting.</div>
+          <div class="m-foot"><div class="m-tags"><span class="m-ftag">Inbox</span><span class="m-ftag">VAT</span><span class="m-ftag">API</span></div><span class="marr">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iframe -->
+    <iframe id="frm" style="display:none;width:100%;height:100%;border:none" onload="loaded()" onerror="loaded()"></iframe>
+  </div>
+</div>
+</div>
+
+<script>
+const frm   = document.getElementById('frm');
+const ldr   = document.getElementById('ldr');
+const ldrLbl= document.getElementById('ldr-lbl');
+const home  = document.getElementById('home');
+const tbCur = document.getElementById('tb-cur');
+
+const TAB_FN = {
+  // pti_group2_3.html uses sw(id)
+  notif:'notif', invoice:'invoice', wellness:'wellness', api:'api',
+  // pti_core_completion.html uses sw(id)
+  settings:'settings', mobile:'mobile', onboarding:'onboarding',
+  // pti_members_analytics.html uses switchScreen(id)
+  analytics:'analytics',
+};
+
+function go(el) {
+  if (!el) return;
+  // Activate sidebar item
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('on'));
+  el.classList.add('on');
+
+  const page = el.dataset.p;
+  const tab  = el.dataset.tab || null;
+  const label= el.dataset.l  || 'PTI';
+  tbCur.textContent = label;
+
+  if (page === 'home') {
+    frm.style.display  = 'none';
+    home.style.display = 'block';
+    home.classList.add('show');
+    ldr.classList.add('gone');
+    return;
+  }
+
+  // Show loader, hide home & iframe
+  home.style.display = 'none';
+  home.classList.remove('show');
+  frm.style.display  = 'none';
+  ldr.classList.remove('gone');
+  ldrLbl.textContent = 'Đang tải ' + label + '...';
+
+  frm._tab = tab;
+  frm.src  = page;
+}
+
+function loaded() {
+  ldr.classList.add('gone');
+  frm.style.display = 'block';
+
+  const tab = frm._tab;
+  if (!tab) return;
+
+  // Small delay so the iframe JS finishes initialising
+  setTimeout(() => {
+    try {
+      const win = frm.contentWindow;
+      // pti_group2_3.html & pti_core_completion.html export sw()
+      if (typeof win.sw === 'function') { win.sw(tab); return; }
+      // pti_members_analytics.html exports switchScreen()
+      if (typeof win.switchScreen === 'function') { win.switchScreen(tab); return; }
+      // Fallback: click first matching element
+      const doc = frm.contentDocument || win.document;
+      const el  = doc.querySelector(`[onclick*="'${tab}'"]`) ||
+                  doc.querySelector(`[data-tab="${tab}"]`);
+      if (el) el.click();
+    } catch(e) { /* sandboxed */ }
+  }, 120);
+
+  frm._tab = null;
+}
+
+// Keyboard: Escape → home
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') go(document.querySelector('[data-p="home"]'));
+});
+</script>
+</body>
+</html>

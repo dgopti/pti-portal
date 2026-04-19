@@ -1,0 +1,17 @@
+{
+  "name": "pti-business-portal",
+  "version": "1.0.0",
+  "description": "PTI Business Portal — HR Management Suite for Vietnamese non-life insurance",
+  "private": true,
+  "scripts": {
+    "start": "npx serve public -p 3000",
+    "dev": "npx serve public -p 3000 --no-clipboard",
+    "preview": "npx serve public"
+  },
+  "keywords": ["pti", "insurance", "hr-portal", "vietnam", "bảo-hiểm"],
+  "author": "PTI Business",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "serve": "^14.0.0"
+  }
+}

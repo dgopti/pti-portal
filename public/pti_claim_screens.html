@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTI — Claim Detail & New Claim Form</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#162233;--navy3:#1e3048;
+  --teal:#00b4a0;--teal2:#00967f;
+  --amber:#f5a623;--red:#e05252;--green:#3db88a;
+  --text1:#f0f4f8;--text2:#8fa3ba;--text3:#4d6b85;
+  --border:rgba(255,255,255,.07);--card:#162233;--card2:#1a2a3d;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+body{font-family:var(--sans);background:var(--navy);color:var(--text1);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* NAV TABS */
+.screen-nav{display:flex;gap:0;background:var(--navy2);border-bottom:1px solid var(--border);padding:0 32px}
+.screen-tab{padding:14px 20px;font-size:13px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s;font-weight:500}
+.screen-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.screen-tab:hover:not(.on){color:var(--text2)}
+.screen{display:none;padding:32px;animation:fadeIn .2s ease}
+.screen.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SHARED */
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--text3);font-size:12px;cursor:pointer;margin-bottom:20px;transition:color .15s}
+.back-btn:hover{color:var(--teal)}
+.page-title{font-size:22px;font-weight:600;letter-spacing:-.5px;margin-bottom:4px}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.section-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.btn{border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--teal);color:#fff;padding:10px 20px}
+.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--card2);color:var(--text2);padding:10px 18px;border:1px solid var(--border)}
+.btn-secondary:hover{color:var(--text1);border-color:rgba(255,255,255,.15)}
+.btn-danger{background:rgba(224,82,82,.15);color:var(--red);padding:10px 18px;border:1px solid rgba(224,82,82,.25)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.t-processing{background:rgba(0,180,160,.15);color:var(--teal)}
+.t-approved{background:rgba(61,184,138,.15);color:var(--green)}
+.t-pending{background:rgba(245,166,35,.15);color:var(--amber)}
+.t-rejected{background:rgba(224,82,82,.15);color:var(--red)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot-teal{background:var(--teal)}.dot-green{background:var(--green)}.dot-amber{background:var(--amber)}.dot-red{background:var(--red)}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* ─── SCREEN A: CLAIM LIST ─── */
+.claim-table{width:100%;border-collapse:collapse}
+.claim-table th{text-align:left;padding:9px 16px;font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+.claim-table td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2);font-size:12px;vertical-align:middle}
+.claim-table tr:last-child td{border:none}
+.claim-table tbody tr{cursor:pointer;transition:background .12s}
+.claim-table tbody tr:hover td{background:rgba(0,180,160,.05)}
+.claim-table tbody tr:hover td:first-child{color:var(--teal)}
+.member-cell{display:flex;align-items:center;gap:10px}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.member-name{font-size:13px;font-weight:500;color:var(--text1)}
+.member-type{font-size:11px;color:var(--text3)}
+.amt{font-family:var(--mono);font-size:12px;font-weight:500}
+.time-cell{font-size:11px;color:var(--text3)}
+.time-over{font-size:11px;color:var(--red);font-weight:500}
+.progress-bar-wrap{width:100px;background:rgba(255,255,255,.06);border-radius:3px;height:4px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.hint-row{text-align:center;padding:10px;font-size:11px;color:var(--text3)}
+
+/* ─── SCREEN B: CLAIM DETAIL ─── */
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.detail-id{font-family:var(--mono);font-size:12px;color:var(--text3);margin-bottom:4px}
+.detail-title{font-size:22px;font-weight:600;letter-spacing:-.4px}
+.detail-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.detail-actions{display:flex;gap:8px;flex-shrink:0}
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:16px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.info-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.info-item:nth-child(odd){padding-right:24px}
+.info-item:nth-child(even){padding-left:24px;border-left:1px solid var(--border)}
+.info-label{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.info-val{font-size:13px;font-weight:500}
+.info-val.mono{font-family:var(--mono)}
+
+/* Timeline */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:20px}
+.tl-item:last-child{margin-bottom:0}
+.tl-dot{position:absolute;left:-24px;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid var(--navy);display:flex;align-items:center;justify-content:center}
+.tl-dot.done{background:var(--teal);border-color:var(--teal)}
+.tl-dot.active{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,166,35,.2)}
+.tl-dot.wait{background:var(--navy3);border-color:var(--border)}
+.tl-time{font-size:10px;color:var(--text3);margin-bottom:2px;font-family:var(--mono)}
+.tl-event{font-size:12px;font-weight:500}
+.tl-note{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.5}
+
+/* Docs */
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.doc-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.doc-item:hover{border-color:rgba(0,180,160,.3)}
+.doc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.doc-name{font-size:12px;font-weight:500}
+.doc-meta{font-size:10px;color:var(--text3)}
+
+/* AI Badge */
+.ai-box{background:linear-gradient(135deg,rgba(0,180,160,.12),rgba(0,150,130,.06));border:1px solid rgba(0,180,160,.25);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ai-icon{width:22px;height:22px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:600}
+.ai-label{font-size:11px;font-weight:600;color:var(--teal)}
+.ai-body{font-size:12px;color:var(--text2);line-height:1.6}
+.ai-score{display:flex;align-items:center;gap:8px;margin-top:10px}
+.score-label{font-size:10px;color:var(--text3)}
+.score-bar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;background:var(--green)}
+.score-val{font-size:11px;font-family:var(--mono);color:var(--green)}
+
+/* ─── SCREEN C: NEW CLAIM WIZARD ─── */
+.wizard-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.wizard-steps{display:flex;align-items:center;gap:0}
+.ws-item{display:flex;align-items:center}
+.ws-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;transition:all .2s;flex-shrink:0}
+.ws-circle.done{background:var(--teal);color:#fff}
+.ws-circle.active{background:var(--teal);color:#fff;box-shadow:0 0 0 4px rgba(0,180,160,.2)}
+.ws-circle.future{background:var(--navy3);color:var(--text3);border:1px solid var(--border)}
+.ws-label{font-size:11px;font-weight:500;margin-left:8px;white-space:nowrap}
+.ws-label.done,.ws-label.active{color:var(--text1)}
+.ws-label.future{color:var(--text3)}
+.ws-line{width:32px;height:1px;background:var(--border);margin:0 8px;flex-shrink:0}
+.ws-line.done{background:var(--teal)}
+
+/* Step forms */
+.step-panel{display:none}.step-panel.on{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.form-input,.form-select,.form-textarea{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text1);font-size:13px;font-family:var(--sans);outline:none;transition:border-color .15s;width:100%}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:rgba(0,180,160,.5);box-shadow:0 0 0 3px rgba(0,180,160,.08)}
+.form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234d6b85' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-select option{background:var(--navy2)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
+
+/* Upload zone */
+.upload-zone{border:2px dashed rgba(0,180,160,.3);border-radius:14px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,180,160,.03);position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:rgba(0,180,160,.07)}
+.upload-icon{font-size:32px;margin-bottom:12px}
+.upload-title{font-size:14px;font-weight:500;margin-bottom:6px}
+.upload-sub{font-size:12px;color:var(--text3)}
+.upload-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.file-item{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.file-thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.file-info{flex:1}
+.file-name{font-size:12px;font-weight:500}
+.file-size{font-size:10px;color:var(--text3)}
+.file-status{display:flex;align-items:center;gap:6px;font-size:11px}
+.file-status.ok{color:var(--green)}
+.file-status.ocr{color:var(--teal)}
+.file-remove{color:var(--text3);cursor:pointer;font-size:16px;padding:4px;transition:color .15s}
+.file-remove:hover{color:var(--red)}
+
+/* OCR result */
+.ocr-card{background:linear-gradient(135deg,rgba(0,180,160,.1),rgba(0,150,130,.04));border:1px solid rgba(0,180,160,.2);border-radius:12px;padding:16px;margin-top:12px}
+.ocr-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ocr-badge{font-size:10px;font-weight:600;background:var(--teal);color:#fff;padding:2px 8px;border-radius:10px}
+.ocr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ocr-item{background:rgba(0,0,0,.2);border-radius:8px;padding:10px 12px}
+.ocr-label{font-size:10px;color:var(--text3);margin-bottom:3px}
+.ocr-val{font-size:13px;font-weight:500}
+.ocr-conf{font-size:10px;color:var(--teal)}
+.edit-btn{font-size:10px;color:var(--teal);cursor:pointer;text-decoration:underline;margin-left:6px}
+
+/* Member search dropdown */
+.member-search-wrap{position:relative}
+.member-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--navy2);border:1px solid rgba(0,180,160,.3);border-radius:10px;margin-top:4px;overflow:hidden;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.member-option{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;transition:background .12s}
+.member-option:hover{background:rgba(0,180,160,.08)}
+.member-opt-name{font-size:13px;font-weight:500}
+.member-opt-meta{font-size:11px;color:var(--text3)}
+
+/* Type selector */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.type-card{background:var(--card2);border:2px solid var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .15s}
+.type-card:hover{border-color:rgba(0,180,160,.3);background:rgba(0,180,160,.04)}
+.type-card.selected{border-color:var(--teal);background:rgba(0,180,160,.1)}
+.type-icon{font-size:24px;margin-bottom:8px}
+.type-name{font-size:12px;font-weight:500}
+.type-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Review section */
+.review-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.review-row:last-child{border:none}
+.review-label{font-size:12px;color:var(--text2)}
+.review-val{font-size:13px;font-weight:500}
+.submit-confirm{background:linear-gradient(135deg,rgba(0,180,160,.15),rgba(0,150,130,.05));border:1px solid rgba(0,180,160,.3);border-radius:12px;padding:20px;margin-bottom:20px;text-align:center}
+.submit-icon{font-size:40px;margin-bottom:12px}
+.submit-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.submit-sub{font-size:12px;color:var(--text2)}
+.tracking-id{font-family:var(--mono);font-size:18px;color:var(--teal);font-weight:600;margin:12px 0}
+
+/* Bottom nav for wizard */
+.wizard-footer{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.step-indicator{font-size:12px;color:var(--text3)}
+
+/* Amount big display */
+.amount-big{font-family:var(--mono);font-size:32px;font-weight:600;color:var(--amber);letter-spacing:-1px}
+
+/* Notification banner */
+.notify-banner{display:flex;align-items:center;gap:12px;background:rgba(0,180,160,.1);border:1px solid rgba(0,180,160,.2);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--text1)}
+.notify-icon{font-size:18px;flex-shrink:0}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="screen-nav">
+  <div class="screen-tab on" onclick="switchScreen('list')">Danh sách claim</div>
+  <div class="screen-tab" onclick="switchScreen('detail')">Chi tiết hồ sơ #BT-240595</div>
+  <div class="screen-tab" onclick="switchScreen('new')">Nộp hồ sơ mới</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN A — CLAIM LIST
+══════════════════════════════════════ -->
+<div class="screen on" id="screen-list">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px">
+    <div>
+      <div class="page-title">Quản lý bồi thường</div>
+      <div class="page-sub">142 hồ sơ · Tháng 6/2025 · Mục tiêu xử lý trong 48h</div>
+    </div>
+    <button class="btn btn-primary" onclick="switchScreen('new')">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Nộp hồ sơ mới
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
+    <div style="background:var(--card);border:1px solid var(--border);border-top:2px solid var(--green);border-radius:12px;padding:16px">
+      <div class="section-label">Đã giải quyết</div>
+      <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--green)">119</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">TB: 28 giờ / hồ sơ</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-top:2px solid var(--teal);border-radius:12px;padding:16px">
+      <div class="section-label">Đang xử lý</div>
+      <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--teal)">18</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">3 hồ sơ cảnh báo</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-top:2px solid var(--amber);border-radius:12px;padding:16px">
+      <div class="section-label">Chờ tài liệu</div>
+      <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--amber)">4</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Cần HR bổ sung</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-top:2px solid var(--red);border-radius:12px;padding:16px">
+      <div class="section-label">Tổng bồi thường T6</div>
+      <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--amber)">284 tr</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Trong hạn mức hợp đồng</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;margin-bottom:20px">
+      <input style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text1);font-size:12px;font-family:var(--sans);outline:none" placeholder="🔍  Tìm kiếm theo tên, mã hồ sơ, loại bệnh...">
+      <select style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text2);font-size:12px;font-family:var(--sans);outline:none;cursor:pointer">
+        <option>Tất cả trạng thái</option><option>Đang xử lý</option><option>Chờ tài liệu</option><option>Đã duyệt</option>
+      </select>
+      <select style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text2);font-size:12px;font-family:var(--sans);outline:none;cursor:pointer">
+        <option>Tất cả loại</option><option>Nội trú</option><option>Ngoại trú</option><option>Tai nạn</option><option>Thai sản</option><option>Nha khoa</option>
+      </select>
+    </div>
+
+    <table class="claim-table">
+      <thead>
+        <tr>
+          <th>Thành viên</th>
+          <th>Mã hồ sơ</th>
+          <th>Loại / Cơ sở y tế</th>
+          <th>Nộp lúc</th>
+          <th>Tiến độ 48h</th>
+          <th style="text-align:right">Số tiền</th>
+          <th style="text-align:center">Trạng thái</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr onclick="switchScreen('detail')">
+          <td><div class="member-cell"><div class="av" style="background:#534AB7">PH</div><div><div class="member-name">Phạm Đức Hùng</div><div class="member-type">Kinh doanh · NV-1156</div></div></div></td>
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--text3)">#BT-240595</span></td>
+          <td><div style="font-size:12px;font-weight:500">Tai nạn lao động</div><div style="font-size:11px;color:var(--text3)">BV Chỉnh hình Sài Gòn</div></td>
+          <td><div class="time-over">01/06 · 09:15</div><div style="font-size:10px;color:var(--red)">Đã qua 38h</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:79%;background:var(--amber)"></div></div><span style="font-size:10px;color:var(--amber)">38/48h</span></div></td>
+          <td><div class="amt" style="color:var(--amber);text-align:right">23,500,000</div></td>
+          <td style="text-align:center"><span class="tag t-processing"><span class="dot dot-teal" style="animation:pulse 2s infinite"></span>Đang xử lý</span></td>
+          <td><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></td>
+        </tr>
+        <tr onclick="switchScreen('detail')">
+          <td><div class="member-cell"><div class="av" style="background:#D85A30">TL</div><div><div class="member-name">Trần Thị Lan</div><div class="member-type">Hành chính · NV-0723</div></div></div></td>
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--text3)">#BT-240591</span></td>
+          <td><div style="font-size:12px;font-weight:500">Thai sản — Sinh mổ</div><div style="font-size:11px;color:var(--text3)">BV Phụ sản Từ Dũ</div></td>
+          <td><div class="time-over">28/05 · 15:30</div><div style="font-size:10px;color:var(--red)">Quá hạn 120h</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--red)"></div></div><span style="font-size:10px;color:var(--red)">Quá hạn</span></div></td>
+          <td><div class="amt" style="color:var(--amber);text-align:right">15,000,000</div></td>
+          <td style="text-align:center"><span class="tag t-pending"><span class="dot dot-amber"></span>Chờ tài liệu</span></td>
+          <td><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></td>
+        </tr>
+        <tr onclick="switchScreen('detail')">
+          <td><div class="member-cell"><div class="av" style="background:#00967f">MN</div><div><div class="member-name">Nguyễn Văn Minh</div><div class="member-type">Kỹ thuật · NV-1042</div></div></div></td>
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--text3)">#BT-240601</span></td>
+          <td><div style="font-size:12px;font-weight:500">Nội trú — Phẫu thuật</div><div style="font-size:11px;color:var(--text3)">BV Bạch Mai</div></td>
+          <td><div class="time-cell">02/06 · 14:22</div><div style="font-size:10px;color:var(--green)">Xử lý trong 22h</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--green)"></div></div><span style="font-size:10px;color:var(--green)">Xong</span></div></td>
+          <td><div class="amt" style="color:var(--green);text-align:right">8,400,000</div></td>
+          <td style="text-align:center"><span class="tag t-approved"><span class="dot dot-green"></span>Đã duyệt</span></td>
+          <td><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></td>
+        </tr>
+        <tr onclick="switchScreen('detail')">
+          <td><div class="member-cell"><div class="av" style="background:#185FA5">LH</div><div><div class="member-name">Lê Thị Thu Hà</div><div class="member-type">Marketing · NV-0891</div></div></div></td>
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--text3)">#BT-240598</span></td>
+          <td><div style="font-size:12px;font-weight:500">Ngoại trú</div><div style="font-size:11px;color:var(--text3)">Phòng khám FV Hospital</div></td>
+          <td><div class="time-cell">02/06 · 10:05</div><div style="font-size:10px;color:var(--green)">Xử lý trong 14h</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--green)"></div></div><span style="font-size:10px;color:var(--green)">Xong</span></div></td>
+          <td><div class="amt" style="color:var(--green);text-align:right">1,200,000</div></td>
+          <td style="text-align:center"><span class="tag t-approved"><span class="dot dot-green"></span>Đã duyệt</span></td>
+          <td><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></td>
+        </tr>
+        <tr onclick="switchScreen('detail')">
+          <td><div class="member-cell"><div class="av" style="background:#3B6D11">VN</div><div><div class="member-name">Vũ Thành Nam</div><div class="member-type">Tài chính · NV-1388</div></div></div></td>
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--text3)">#BT-240587</span></td>
+          <td><div style="font-size:12px;font-weight:500">Nha khoa</div><div style="font-size:11px;color:var(--text3)">Nha khoa 3T</div></td>
+          <td><div class="time-cell">27/05 · 16:40</div><div style="font-size:10px;color:var(--green)">Xử lý trong 19h</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--green)"></div></div><span style="font-size:10px;color:var(--green)">Xong</span></div></td>
+          <td><div class="amt" style="color:var(--green);text-align:right">2,800,000</div></td>
+          <td style="text-align:center"><span class="tag t-approved"><span class="dot dot-green"></span>Đã duyệt</span></td>
+          <td><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="hint-row">↑ Click vào bất kỳ hàng nào để xem chi tiết hồ sơ</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     SCREEN B — CLAIM DETAIL
+══════════════════════════════════════ -->
+<div class="screen" id="screen-detail">
+  <div class="back-btn" onclick="switchScreen('list')">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Quay lại danh sách
+  </div>
+
+  <div class="notify-banner">
+    <div class="notify-icon">⚡</div>
+    <div>Hồ sơ này đang trong <strong>38/48 giờ</strong> xử lý. PTI đang xem xét tài liệu — không cần thêm hành động từ HR lúc này.</div>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="detail-id">#BT-240595 · Tạo lúc 01/06/2025 09:15</div>
+      <div class="detail-title">Phạm Đức Hùng — Tai nạn lao động</div>
+      <div class="detail-sub" style="display:flex;align-items:center;gap:12px;margin-top:8px">
+        <span class="tag t-processing"><span class="dot dot-teal"></span>Đang xử lý</span>
+        <span style="color:var(--text3)">BV Chỉnh hình Sài Gòn · Gãy xương cánh tay trái</span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 10v4h4M14 6V2h-4M6 10l-4 4M14 2l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Nhắn PTI
+      </button>
+      <button class="btn btn-secondary">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 8h8M8 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Bổ sung tài liệu
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress 48h -->
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:600">Tiến độ xử lý — Mục tiêu 48 giờ</div>
+      <div style="font-size:12px;color:var(--amber);font-family:var(--mono);font-weight:500">38 / 48 giờ</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border-radius:6px;height:10px;overflow:hidden;margin-bottom:8px">
+      <div style="width:79%;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:6px;transition:width .5s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3)">
+      <span>Nộp hồ sơ: 01/06 09:15</span>
+      <span style="color:var(--amber);font-weight:500">Còn ~10 giờ để hoàn thành</span>
+      <span>Hạn chót: 03/06 09:15</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <!-- Info -->
+      <div class="card">
+        <div class="card-title">Thông tin hồ sơ</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">Thành viên</div><div class="info-val">Phạm Đức Hùng</div></div>
+          <div class="info-item"><div class="info-label">Mã nhân viên</div><div class="info-val mono">NV-1156</div></div>
+          <div class="info-item"><div class="info-label">Loại bồi thường</div><div class="info-val">Tai nạn lao động</div></div>
+          <div class="info-item"><div class="info-label">Cơ sở y tế</div><div class="info-val">BV Chỉnh hình SG</div></div>
+          <div class="info-item"><div class="info-label">Ngày nhập viện</div><div class="info-val">31/05/2025</div></div>
+          <div class="info-item"><div class="info-label">Ngày xuất viện</div><div class="info-val">02/06/2025</div></div>
+          <div class="info-item"><div class="info-label">Chẩn đoán</div><div class="info-val">Gãy xương cánh tay trái (S42.2)</div></div>
+          <div class="info-item"><div class="info-label">Số ngày nằm viện</div><div class="info-val">3 ngày</div></div>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="card">
+        <div class="card-title">Chi tiết số tiền</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;text-align:center;padding:8px 0">
+          <div style="padding:12px;border-right:1px solid var(--border)">
+            <div class="section-label">Yêu cầu bồi thường</div>
+            <div style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--amber)">23,500,000đ</div>
+          </div>
+          <div style="padding:12px;border-right:1px solid var(--border)">
+            <div class="section-label">Quyền lợi còn lại</div>
+            <div style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--teal)">276,500,000đ</div>
+          </div>
+          <div style="padding:12px">
+            <div class="section-label">Dự kiến thanh toán</div>
+            <div style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--green)">21,150,000đ</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">Sau khấu trừ 10%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div class="ai-box">
+        <div class="ai-header">
+          <div class="ai-icon">AI</div>
+          <div class="ai-label">PTI AI — Phân tích tự động</div>
+          <span style="font-size:10px;color:var(--text3);margin-left:auto">Cập nhật 38 phút trước</span>
+        </div>
+        <div class="ai-body">Hồ sơ <strong style="color:var(--green)">không có dấu hiệu bất thường</strong>. Hóa đơn khớp với ICD-10 S42.2. Số tiền trong khoảng bình thường cho phẫu thuật chỉnh hình 3 ngày. Tần suất claim của thành viên này: lần đầu trong năm.</div>
+        <div class="ai-score">
+          <div class="score-label">Điểm rủi ro gian lận</div>
+          <div class="score-bar"><div class="score-fill" style="width:12%"></div></div>
+          <div class="score-val">12 / 100</div>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="card">
+        <div class="card-title">Tài liệu đính kèm <span style="font-size:11px;font-weight:400;color:var(--text3)">(4 file · Đủ tài liệu)</span></div>
+        <div class="doc-grid">
+          <div class="doc-item"><div class="doc-icon" style="background:rgba(0,180,160,.1)">🏥</div><div><div class="doc-name">Giấy xuất viện.pdf</div><div class="doc-meta">1.2 MB · Đã xác minh AI</div></div></div>
+          <div class="doc-item"><div class="doc-icon" style="background:rgba(245,166,35,.1)">🧾</div><div><div class="doc-name">Hóa đơn viện phí.jpg</div><div class="doc-meta">856 KB · OCR: 23,500,000đ</div></div></div>
+          <div class="doc-item"><div class="doc-icon" style="background:rgba(61,184,138,.1)">📋</div><div><div class="doc-name">Tóm tắt bệnh án.pdf</div><div class="doc-meta">2.4 MB · Đã xác minh AI</div></div></div>
+          <div class="doc-item"><div class="doc-icon" style="background:rgba(83,74,183,.1)">🩺</div><div><div class="doc-name">Phim X-quang.jpg</div><div class="doc-meta">3.1 MB · Đã tải lên</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Timeline -->
+      <div class="card">
+        <div class="card-title">Lịch sử xử lý</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot done"></div>
+            <div class="tl-time">01/06 · 09:15</div>
+            <div class="tl-event">Hồ sơ được nộp</div>
+            <div class="tl-note">Qua app PTI Business · Tự động xác nhận nhận hồ sơ</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot done"></div>
+            <div class="tl-time">01/06 · 09:18</div>
+            <div class="tl-event">AI pre-screening hoàn tất</div>
+            <div class="tl-note">4/4 tài liệu hợp lệ · Điểm rủi ro: 12/100 · Chuyển sang nhân viên xem xét</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot done"></div>
+            <div class="tl-time">01/06 · 10:45</div>
+            <div class="tl-event">Nhân viên PTI tiếp nhận</div>
+            <div class="tl-note">Nguyễn Thị Bích — Chuyên viên bồi thường cấp 2</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot done"></div>
+            <div class="tl-time">01/06 · 14:20</div>
+            <div class="tl-event">Xác minh hóa đơn</div>
+            <div class="tl-note">Đã liên hệ BV Chỉnh hình SG · Xác nhận hóa đơn hợp lệ</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot active"></div>
+            <div class="tl-time" style="color:var(--amber)">02/06 · 11:32 — Hiện tại</div>
+            <div class="tl-event" style="color:var(--amber)">Đang xem xét cuối cùng</div>
+            <div class="tl-note">Chờ trưởng nhóm ký duyệt — Dự kiến hoàn thành trước 17:00</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot wait"></div>
+            <div class="tl-time">Dự kiến: 02/06 · 17:00</div>
+            <div class="tl-event" style="color:var(--text3)">Phê duyệt & chuyển tiền</div>
+            <div class="tl-note" style="color:var(--text3)">21,150,000đ → Tài khoản nhân viên trong 2 giờ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat / Notes -->
+      <div class="card">
+        <div class="card-title">Ghi chú & Trao đổi với PTI</div>
+        <div style="background:var(--card2);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Nguyễn Thị Bích (PTI) · 01/06 14:30</div>
+          <div style="font-size:12px;color:var(--text1);line-height:1.6">Hồ sơ đã được xác minh. Số tiền bồi thường dự kiến là 21,150,000đ sau khi áp dụng khấu trừ đồng chi trả 10%. Hợp đồng năm nay. Sẽ hoàn tất trước hết giờ làm việc hôm nay.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text1);font-size:12px;font-family:var(--sans);outline:none" placeholder="Gõ tin nhắn tới PTI...">
+          <button class="btn btn-primary" style="padding:9px 16px;font-size:12px">Gửi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     SCREEN C — NEW CLAIM WIZARD
+══════════════════════════════════════ -->
+<div class="screen" id="screen-new">
+  <div class="back-btn" onclick="switchScreen('list')">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Huỷ và quay lại
+  </div>
+
+  <div class="wizard-header">
+    <div>
+      <div class="page-title">Nộp hồ sơ bồi thường mới</div>
+      <div class="page-sub">Hoàn thành 4 bước · Nhận mã hồ sơ ngay sau khi nộp</div>
+    </div>
+    <div class="wizard-steps">
+      <div class="ws-item">
+        <div class="ws-circle" id="ws1">1</div>
+        <div class="ws-label" id="wl1">Thành viên</div>
+      </div>
+      <div class="ws-line" id="wline1"></div>
+      <div class="ws-item">
+        <div class="ws-circle future" id="ws2">2</div>
+        <div class="ws-label future" id="wl2">Loại claim</div>
+      </div>
+      <div class="ws-line" id="wline2"></div>
+      <div class="ws-item">
+        <div class="ws-circle future" id="ws3">3</div>
+        <div class="ws-label future" id="wl3">Upload hóa đơn</div>
+      </div>
+      <div class="ws-line" id="wline3"></div>
+      <div class="ws-item">
+        <div class="ws-circle future" id="ws4">4</div>
+        <div class="ws-label future" id="wl4">Xác nhận</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Chọn thành viên -->
+  <div class="step-panel on" id="step1">
+    <div class="card">
+      <div class="card-title">
+        <div style="width:26px;height:26px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff">1</div>
+        Tìm và chọn thành viên cần nộp hồ sơ
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Tìm thành viên</label>
+          <div class="member-search-wrap">
+            <input class="form-input" id="member-search" placeholder="Nhập tên hoặc mã nhân viên..." oninput="showMemberDrop()" onfocus="showMemberDrop()" autocomplete="off">
+            <div class="member-dropdown" id="member-dropdown" style="display:none">
+              <div class="member-option" onclick="selectMember('Phạm Đức Hùng','Kinh doanh','NV-1156','#534AB7','PH')">
+                <div class="av" style="background:#534AB7;width:32px;height:32px;font-size:11px">PH</div>
+                <div><div class="member-opt-name">Phạm Đức Hùng</div><div class="member-opt-meta">Kinh doanh · NV-1156 · Gói B 300tr</div></div>
+              </div>
+              <div class="member-option" onclick="selectMember('Nguyễn Văn Minh','Kỹ thuật','NV-1042','#00967f','MN')">
+                <div class="av" style="background:#00967f;width:32px;height:32px;font-size:11px">MN</div>
+                <div><div class="member-opt-name">Nguyễn Văn Minh</div><div class="member-opt-meta">Kỹ thuật · NV-1042 · Gói A 200tr</div></div>
+              </div>
+              <div class="member-option" onclick="selectMember('Trần Thị Lan','Hành chính','NV-0723','#D85A30','TL')">
+                <div class="av" style="background:#D85A30;width:32px;height:32px;font-size:11px">TL</div>
+                <div><div class="member-opt-name">Trần Thị Lan</div><div class="member-opt-meta">Hành chính · NV-0723 · Gói A 200tr</div></div>
+              </div>
+              <div class="member-option" onclick="selectMember('Lê Thị Thu Hà','Marketing','NV-0891','#185FA5','LH')">
+                <div class="av" style="background:#185FA5;width:32px;height:32px;font-size:11px">LH</div>
+                <div><div class="member-opt-name">Lê Thị Thu Hà</div><div class="member-opt-meta">Marketing · NV-0891 · Gói A 200tr</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected member card -->
+      <div id="selected-member" style="display:none;background:var(--card2);border:1px solid rgba(0,180,160,.3);border-radius:12px;padding:16px;margin-top:4px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="av" id="sel-av" style="width:44px;height:44px;font-size:14px;background:#534AB7">PH</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:600" id="sel-name">Phạm Đức Hùng</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px" id="sel-meta">Kinh doanh · NV-1156</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--text3)">Quyền lợi còn lại</div>
+            <div style="font-family:var(--mono);font-size:16px;font-weight:600;color:var(--teal)">276,500,000đ</div>
+            <div style="font-size:10px;color:var(--text3)">Gói B · 300tr / năm</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
+          <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Nội trú còn</div><div style="font-size:13px;font-weight:500;color:var(--teal);font-family:var(--mono)">276.5tr</div></div>
+          <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Ngoại trú còn</div><div style="font-size:13px;font-weight:500;color:var(--green);font-family:var(--mono)">38.2tr</div></div>
+          <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Nha khoa còn</div><div style="font-size:13px;font-weight:500;color:var(--green);font-family:var(--mono)">8.4tr</div></div>
+          <div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">Claim YTD</div><div style="font-size:13px;font-weight:500;color:var(--amber);font-family:var(--mono)">23.5tr</div></div>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:20px">
+        <div class="form-group">
+          <label class="form-label">Ngày xảy ra / Ngày nhập viện</label>
+          <input class="form-input" type="date" value="2025-06-05">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ngày xuất viện (nếu có)</label>
+          <input class="form-input" type="date" value="2025-06-07">
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <div class="step-indicator">Bước 1 / 4 — Chọn thành viên</div>
+      <button class="btn btn-primary" onclick="goStep(2)">Tiếp theo → Loại claim</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Loại claim -->
+  <div class="step-panel" id="step2">
+    <div class="card">
+      <div class="card-title">
+        <div style="width:26px;height:26px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff">2</div>
+        Chọn loại bồi thường & thông tin y tế
+      </div>
+
+      <div class="section-label" style="margin-bottom:12px">Loại bồi thường</div>
+      <div class="type-grid" id="type-grid">
+        <div class="type-card selected" onclick="selectType(this)">
+          <div class="type-icon">🏥</div>
+          <div class="type-name">Nội trú</div>
+          <div class="type-sub">Điều trị nội trú, phẫu thuật, ICU</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">🩺</div>
+          <div class="type-name">Ngoại trú</div>
+          <div class="type-sub">Khám bệnh, mua thuốc, xét nghiệm</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">⚡</div>
+          <div class="type-name">Tai nạn</div>
+          <div class="type-sub">Tai nạn lao động, tai nạn sinh hoạt</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">🤱</div>
+          <div class="type-name">Thai sản</div>
+          <div class="type-sub">Sinh thường, sinh mổ, biến chứng</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">🦷</div>
+          <div class="type-name">Nha khoa</div>
+          <div class="type-sub">Điều trị, nhổ răng, trám, X-quang</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">💊</div>
+          <div class="type-name">Khác</div>
+          <div class="type-sub">Xét nghiệm, vật lý trị liệu...</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Cơ sở y tế</label>
+          <input class="form-input" placeholder="Tên bệnh viện / phòng khám" value="BV Chỉnh hình Sài Gòn">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Chẩn đoán / Lý do điều trị</label>
+          <input class="form-input" placeholder="VD: Gãy xương tay, viêm họng..." value="Gãy xương cánh tay trái">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Số tiền trên hóa đơn (ước tính)</label>
+          <input class="form-input" type="number" placeholder="0" value="23500000" style="font-family:var(--mono)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tài khoản nhận tiền bồi thường</label>
+          <input class="form-input" placeholder="Số TK ngân hàng của nhân viên" value="0941234567 · VCB">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Ghi chú thêm (không bắt buộc)</label>
+          <textarea class="form-textarea" placeholder="Thông tin bổ sung giúp PTI xử lý nhanh hơn..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Quay lại</button>
+      <div class="step-indicator">Bước 2 / 4 — Loại claim</div>
+      <button class="btn btn-primary" onclick="goStep(3)">Tiếp theo → Upload hóa đơn</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Upload -->
+  <div class="step-panel" id="step3">
+    <div class="card">
+      <div class="card-title">
+        <div style="width:26px;height:26px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff">3</div>
+        Upload tài liệu & hóa đơn
+        <span style="font-size:11px;font-weight:400;color:var(--teal);background:rgba(0,180,160,.1);padding:3px 8px;border-radius:10px;margin-left:4px">AI OCR tự động đọc số liệu</span>
+      </div>
+
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" multiple accept="image/*,.pdf" style="display:none" onchange="handleFiles(this.files)">
+        <div class="upload-icon">📎</div>
+        <div class="upload-title">Kéo thả hoặc chọn file</div>
+        <div class="upload-sub">Hóa đơn viện phí · Giấy xuất viện · Tóm tắt bệnh án · Phim X-quang<br>JPG, PNG, PDF · Tối đa 10MB / file</div>
+      </div>
+
+      <!-- Pre-loaded files with OCR -->
+      <div class="file-list">
+        <div class="file-item">
+          <div class="file-thumb" style="background:rgba(245,166,35,.1)">🧾</div>
+          <div class="file-info">
+            <div class="file-name">hoa-don-vien-phi.jpg</div>
+            <div class="file-size">856 KB · Ảnh chụp hóa đơn viện phí</div>
+          </div>
+          <div class="file-status ocr">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            OCR thành công
+          </div>
+          <div class="file-remove" onclick="this.closest('.file-item').remove()">×</div>
+        </div>
+        <div class="file-item">
+          <div class="file-thumb" style="background:rgba(0,180,160,.1)">🏥</div>
+          <div class="file-info">
+            <div class="file-name">giay-xuat-vien.pdf</div>
+            <div class="file-size">1.2 MB · Giấy ra viện có dấu BV</div>
+          </div>
+          <div class="file-status ok">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Đã xác minh
+          </div>
+          <div class="file-remove" onclick="this.closest('.file-item').remove()">×</div>
+        </div>
+        <div class="file-item">
+          <div class="file-thumb" style="background:rgba(83,74,183,.1)">📋</div>
+          <div class="file-info">
+            <div class="file-name">tom-tat-benh-an.pdf</div>
+            <div class="file-size">2.4 MB · Tóm tắt điều trị</div>
+          </div>
+          <div class="file-status ok">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Đã xác minh
+          </div>
+          <div class="file-remove" onclick="this.closest('.file-item').remove()">×</div>
+        </div>
+      </div>
+
+      <!-- OCR Result card -->
+      <div class="ocr-card">
+        <div class="ocr-header">
+          <div style="font-size:18px">🤖</div>
+          <div>
+            <div style="font-size:12px;font-weight:600">PTI AI — Kết quả đọc tự động từ hóa đơn</div>
+            <div style="font-size:10px;color:var(--text3)">hoa-don-vien-phi.jpg · Độ chính xác 97%</div>
+          </div>
+          <span class="ocr-badge">OCR</span>
+        </div>
+        <div class="ocr-grid">
+          <div class="ocr-item">
+            <div class="ocr-label">Cơ sở y tế (đọc từ HĐ)</div>
+            <div class="ocr-val">BV Chỉnh hình Sài Gòn</div>
+            <div class="ocr-conf">✓ Khớp thông tin đã nhập<span class="edit-btn">Sửa</span></div>
+          </div>
+          <div class="ocr-item">
+            <div class="ocr-label">Tổng số tiền hóa đơn</div>
+            <div class="ocr-val" style="color:var(--amber)">23,500,000đ</div>
+            <div class="ocr-conf">✓ Khớp số tiền đã nhập<span class="edit-btn">Sửa</span></div>
+          </div>
+          <div class="ocr-item">
+            <div class="ocr-label">Ngày điều trị</div>
+            <div class="ocr-val">31/05 – 02/06/2025</div>
+            <div class="ocr-conf">✓ Tự động điền vào form<span class="edit-btn">Sửa</span></div>
+          </div>
+          <div class="ocr-item">
+            <div class="ocr-label">Mã ICD-10</div>
+            <div class="ocr-val">S42.2 · Gãy xương cánh tay</div>
+            <div class="ocr-conf">✓ Đúng loại bồi thường đã chọn<span class="edit-btn">Sửa</span></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:rgba(61,184,138,.08);border:1px solid rgba(61,184,138,.2);border-radius:8px;font-size:11px;color:var(--green);display:flex;align-items:center;gap:8px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tất cả tài liệu hợp lệ — hồ sơ sẵn sàng để nộp. AI ước tính xử lý trong <strong>24–32 giờ</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Quay lại</button>
+      <div class="step-indicator">Bước 3 / 4 — Upload tài liệu</div>
+      <button class="btn btn-primary" onclick="goStep(4)">Tiếp theo → Xác nhận nộp</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Review & Submit -->
+  <div class="step-panel" id="step4">
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:16px">
+      <div class="card">
+        <div class="card-title">
+          <div style="width:26px;height:26px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff">4</div>
+          Xem lại và xác nhận nộp hồ sơ
+        </div>
+
+        <div class="section-label">Thông tin thành viên</div>
+        <div class="review-row"><div class="review-label">Thành viên</div><div class="review-val">Phạm Đức Hùng · NV-1156</div></div>
+        <div class="review-row"><div class="review-label">Phòng ban</div><div class="review-val">Kinh doanh</div></div>
+        <div class="review-row"><div class="review-label">Gói bảo hiểm</div><div class="review-val">Gói B · 300,000,000đ / năm</div></div>
+
+        <div class="divider"></div>
+        <div class="section-label">Thông tin điều trị</div>
+        <div class="review-row"><div class="review-label">Loại bồi thường</div><div class="review-val">Nội trú — Tai nạn lao động</div></div>
+        <div class="review-row"><div class="review-label">Cơ sở y tế</div><div class="review-val">BV Chỉnh hình Sài Gòn</div></div>
+        <div class="review-row"><div class="review-label">Chẩn đoán</div><div class="review-val">Gãy xương cánh tay trái (S42.2)</div></div>
+        <div class="review-row"><div class="review-label">Thời gian điều trị</div><div class="review-val">31/05 – 02/06/2025 · 3 ngày</div></div>
+
+        <div class="divider"></div>
+        <div class="section-label">Tài chính</div>
+        <div class="review-row"><div class="review-label">Số tiền yêu cầu</div><div class="review-val" style="font-family:var(--mono)">23,500,000đ</div></div>
+        <div class="review-row"><div class="review-label">Khấu trừ đồng chi trả (10%)</div><div class="review-val" style="color:var(--red);font-family:var(--mono)">− 2,350,000đ</div></div>
+        <div class="review-row" style="padding:12px 0">
+          <div class="review-label" style="font-weight:500;color:var(--text1)">Dự kiến bồi thường</div>
+          <div style="font-family:var(--mono);font-size:18px;font-weight:600;color:var(--green)">21,150,000đ</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-label">Tài liệu đính kèm (3 file)</div>
+        <div class="review-row"><div class="review-label">hoa-don-vien-phi.jpg</div><div class="review-val" style="color:var(--teal)">✓ OCR verified</div></div>
+        <div class="review-row"><div class="review-label">giay-xuat-vien.pdf</div><div class="review-val" style="color:var(--green)">✓ Valid</div></div>
+        <div class="review-row"><div class="review-label">tom-tat-benh-an.pdf</div><div class="review-val" style="color:var(--green)">✓ Valid</div></div>
+
+        <div style="margin-top:16px;padding:12px 14px;background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);border-radius:10px;font-size:11px;color:var(--text2)">
+          <strong style="color:var(--amber)">Lưu ý:</strong> Sau khi nộp, bạn sẽ nhận mã hồ sơ và theo dõi trạng thái real-time trên portal. PTI cam kết xử lý trong <strong style="color:var(--text1)">48 giờ làm việc</strong>.
+        </div>
+      </div>
+
+      <div>
+        <div id="before-submit">
+          <div class="card">
+            <div style="text-align:center;padding:8px 0 20px">
+              <div style="font-size:48px;margin-bottom:14px">📋</div>
+              <div style="font-size:16px;font-weight:600;margin-bottom:6px">Sẵn sàng nộp hồ sơ</div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:20px">AI đã kiểm tra xong. Tất cả tài liệu hợp lệ. Bấm nút bên dưới để nộp chính thức.</div>
+              <div style="background:var(--card2);border-radius:10px;padding:14px;margin-bottom:20px;text-align:left">
+                <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Dự kiến bồi thường</div>
+                <div class="amount-big">21,150,000đ</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px">Chuyển khoản trong 2h sau phê duyệt</div>
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14px" onclick="submitClaim()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Nộp hồ sơ chính thức
+              </button>
+              <button class="btn btn-danger" style="width:100%;justify-content:center;margin-top:8px" onclick="switchScreen('list')">Huỷ bỏ</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="after-submit" style="display:none">
+          <div class="card">
+            <div class="submit-confirm">
+              <div class="submit-icon">✅</div>
+              <div class="submit-title">Hồ sơ đã được nộp!</div>
+              <div class="submit-sub">Mã hồ sơ của bạn</div>
+              <div class="tracking-id">#BT-240612</div>
+              <div style="font-size:12px;color:var(--text2)">PTI đã nhận và bắt đầu xử lý. Bạn sẽ nhận thông báo khi có cập nhật.</div>
+            </div>
+            <div class="review-row"><div class="review-label">Trạng thái</div><div class="review-val"><span class="tag t-processing">Đang xử lý</span></div></div>
+            <div class="review-row"><div class="review-label">Thời gian nộp</div><div class="review-val" style="font-family:var(--mono);font-size:11px">05/06/2025 · 14:32</div></div>
+            <div class="review-row"><div class="review-label">Hạn xử lý</div><div class="review-val" style="color:var(--amber)">07/06/2025 · trước 14:32</div></div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="switchScreen('detail')">Xem chi tiết hồ sơ →</button>
+              <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="switchScreen('new');resetWizard()">Nộp hồ sơ khác</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer" id="wizard-footer-4">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Quay lại chỉnh sửa</button>
+      <div class="step-indicator">Bước 4 / 4 — Xác nhận</div>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Screen switching
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.screen-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('screen-'+id).classList.add('on');
+  const tabs={list:0,detail:1,new:2};
+  document.querySelectorAll('.screen-tab')[tabs[id]].classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// Wizard
+let currentStep=1;
+function goStep(n){
+  document.getElementById('step'+currentStep).classList.remove('on');
+  // Update step circles
+  for(let i=1;i<=4;i++){
+    const c=document.getElementById('ws'+i);
+    const l=document.getElementById('wl'+i);
+    if(i<n){c.className='ws-circle done';l.className='ws-label done';c.innerHTML='✓';}
+    else if(i===n){c.className='ws-circle active';l.className='ws-label active';}
+    else{c.className='ws-circle future';l.className='ws-label future';c.innerHTML=i;}
+    if(i<4){const line=document.getElementById('wline'+i);line.className=i<n?'ws-line done':'ws-line';}
+  }
+  currentStep=n;
+  document.getElementById('step'+n).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// Member search
+function showMemberDrop(){
+  document.getElementById('member-dropdown').style.display='block';
+  document.getElementById('selected-member').style.display='none';
+}
+function selectMember(name,dept,code,color,initials){
+  document.getElementById('member-dropdown').style.display='none';
+  document.getElementById('member-search').value=name;
+  document.getElementById('sel-name').textContent=name;
+  document.getElementById('sel-meta').textContent=dept+' · '+code;
+  document.getElementById('sel-av').textContent=initials;
+  document.getElementById('sel-av').style.background=color;
+  document.getElementById('selected-member').style.display='block';
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.member-search-wrap'))document.getElementById('member-dropdown').style.display='none';
+});
+
+// Type select
+function selectType(el){
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// File upload simulation
+function handleFiles(files){
+  const list=document.querySelector('.file-list');
+  Array.from(files).forEach(f=>{
+    const item=document.createElement('div');item.className='file-item';
+    item.innerHTML=`<div class="file-thumb" style="background:rgba(245,166,35,.1)">📄</div><div class="file-info"><div class="file-name">${f.name}</div><div class="file-size">${(f.size/1024).toFixed(0)} KB</div></div><div class="file-status ocr" id="sts-${f.name.replace(/\./g,'_')}"><span>Đang đọc OCR...</span></div><div class="file-remove" onclick="this.closest('.file-item').remove()">×</div>`;
+    list.appendChild(item);
+    setTimeout(()=>{const s=document.getElementById('sts-'+f.name.replace(/\./g,'_'));if(s)s.innerHTML='<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>OCR xong';},2000);
+  });
+}
+
+// Upload drag
+const uz=document.getElementById('upload-zone');
+if(uz){
+  uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
+  uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+  uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');handleFiles(e.dataTransfer.files)});
+}
+
+// Submit
+function submitClaim(){
+  document.getElementById('before-submit').style.display='none';
+  document.getElementById('after-submit').style.display='block';
+  document.getElementById('wizard-footer-4').style.display='none';
+}
+function resetWizard(){
+  goStep(1);
+  document.getElementById('before-submit').style.display='block';
+  document.getElementById('after-submit').style.display='none';
+  document.getElementById('wizard-footer-4').style.display='flex';
+}
+
+// Initialize first step
+goStep(1);
+</script>
+</body>
+</html>

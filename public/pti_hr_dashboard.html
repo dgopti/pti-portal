@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTI Business — HR Manager Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#162233;--navy3:#1e3048;
+  --teal:#00b4a0;--teal2:#00967f;--teal3:rgba(0,180,160,.12);
+  --amber:#f5a623;--red:#e05252;--green:#3db88a;
+  --text1:#f0f4f8;--text2:#8fa3ba;--text3:#4d6b85;
+  --border:rgba(255,255,255,.07);--card:#162233;--card2:#1a2a3d;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+body{font-family:var(--sans);background:var(--navy);color:var(--text1);font-size:13px;line-height:1.5;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.shell{display:flex;flex:1;overflow:hidden;height:100%}
+.sidebar{width:220px;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--navy2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+.logo{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.logo-text{font-size:14px;font-weight:600;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px}
+.nav{padding:12px 0;flex:1}
+.nav-section{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.08em;padding:8px 20px 4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text1);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--teal);background:rgba(0,180,160,.08);border-left-color:var(--teal)}
+.nav-icon{width:16px;height:16px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-role{font-size:10px;color:var(--text3)}
+.tb-breadcrumb{font-size:12px;color:var(--text2)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.tb-badge{display:flex;align-items:center;gap:6px;background:rgba(0,180,160,.15);border:1px solid rgba(0,180,160,.3);padding:4px 10px;border-radius:20px;font-size:11px;color:var(--teal)}
+.tb-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tb-notif{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text2)}
+.tb-notif:hover{background:rgba(255,255,255,.05);color:var(--text1)}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid var(--navy2)}
+.panel{display:none;animation:fadeIn .2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:20px;font-weight:600;letter-spacing:-.4px}
+.page-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.btn-primary{background:var(--teal);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:background .15s}
+.btn-primary:hover{background:var(--teal2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--text1)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.teal::before{background:var(--teal)}.stat-card.amber::before{background:var(--amber)}
+.stat-card.green::before{background:var(--green)}.stat-card.red::before{background:var(--red)}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.stat-val{font-size:26px;font-weight:600;letter-spacing:-.8px;font-family:var(--mono)}
+.stat-change{font-size:11px;margin-top:6px}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--text3)}
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600}
+.card-link{font-size:11px;color:var(--teal);cursor:pointer}
+.claim-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.claim-row:last-child{border:none}
+.claim-id{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:90px}
+.claim-info{flex:1}
+.claim-name{font-size:12px;font-weight:500}
+.claim-type{font-size:11px;color:var(--text3)}
+.claim-amt{font-family:var(--mono);font-size:12px;font-weight:500;min-width:90px;text-align:right}
+.claim-status{font-size:10px;font-weight:500;padding:3px 8px;border-radius:10px;min-width:70px;text-align:center}
+.s-pending{background:rgba(245,166,35,.15);color:var(--amber)}
+.s-approved{background:rgba(61,184,138,.15);color:var(--green)}
+.s-processing{background:rgba(0,180,160,.15);color:var(--teal)}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+.donut-center{position:relative;width:110px;height:110px;margin-bottom:12px}
+.donut-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-pct{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--teal)}
+.donut-sub{font-size:10px;color:var(--text3)}
+.util-rows{width:100%}
+.util-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.util-name{font-size:11px;color:var(--text2);min-width:80px}
+.util-bar-bg{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.util-bar-fill{height:100%;border-radius:2px}
+.util-pct{font-size:10px;color:var(--text3);font-family:var(--mono);min-width:28px;text-align:right}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:90px;margin-bottom:6px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-stack{width:100%;border-radius:4px 4px 0 0}
+.bar-claim{background:var(--teal)}.bar-premium{background:rgba(0,180,160,.2)}
+.bar-lbl{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.chart-legend{display:flex;gap:14px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.leg-dot{width:8px;height:8px;border-radius:2px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 12px;color:var(--text3);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2)}
+td:first-child{color:var(--text1)}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.member-name-cell{display:flex;align-items:center;gap:10px}
+.mini-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;flex-shrink:0}
+.search-row{display:flex;gap:10px;margin-bottom:16px}
+.search-input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text1);font-size:12px;font-family:var(--sans);outline:none}
+.search-input::placeholder{color:var(--text3)}
+.search-input:focus{border-color:rgba(0,180,160,.4)}
+.filter-btn{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text2);font-size:12px;cursor:pointer;white-space:nowrap}
+.card-tabs{display:flex;border-bottom:1px solid var(--border);margin:-20px -20px 16px}
+.card-tab{padding:12px 18px;font-size:12px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s}
+.card-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.alert-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);border-radius:8px;margin-bottom:8px}
+.alert-text{font-size:12px;line-height:1.5}
+.alert-sub{font-size:11px;color:var(--text3)}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.metric-big{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.metric-big-label{font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.metric-big-val{font-size:28px;font-weight:600;font-family:var(--mono);letter-spacing:-1px}
+.metric-big-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.cause-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.cause-row:last-child{border:none}
+.cause-name{font-size:12px;flex:1}
+.cause-bar-bg{width:100px;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.cause-bar-f{height:100%;border-radius:2px;background:var(--teal)}
+.cause-pct{font-size:11px;font-family:var(--mono);color:var(--text3);min-width:36px;text-align:right}
+.cause-amt{font-size:11px;font-family:var(--mono);color:var(--text2);min-width:80px;text-align:right}
+.renewal-card{background:linear-gradient(135deg,rgba(0,180,160,.15),rgba(0,150,130,.05));border:1px solid rgba(0,180,160,.25);border-radius:12px;padding:20px;margin-bottom:16px}
+.renewal-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.renewal-label{font-size:12px;color:var(--text2)}
+.flow-node{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;min-width:130px}
+.flow-node.start{border-color:rgba(0,180,160,.4);background:rgba(0,180,160,.08)}
+.flow-node.decision{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.07)}
+.flow-node.end{border-color:rgba(61,184,138,.4);background:rgba(61,184,138,.07)}
+.flow-arrow{display:flex;align-items:center;padding:0 6px;color:var(--text3);font-size:14px}
+.fn-label{font-size:10px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
+.fn-text{font-size:12px;font-weight:500}
+.flow-step{display:flex;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:4px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">PTI</div>
+      <div><div class="logo-text">PTI Business</div><div class="logo-sub">HR Portal v1.0</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Tổng quan</div>
+    <div class="nav-item active" onclick="goTo('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".3"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="goTo('alerts')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1a5 5 0 0 1 5 5v3l1 2H2l1-2V6a5 5 0 0 1 5-5zM6.5 13.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Thông báo <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-section">Quản lý</div>
+    <div class="nav-item" onclick="goTo('members')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 7l2 2 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Thành viên
+    </div>
+    <div class="nav-item" onclick="goTo('claims')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 5.5h4M5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Bồi thường
+    </div>
+    <div class="nav-section">Phân tích</div>
+    <div class="nav-item" onclick="goTo('analytics')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12l4-4 3 3 5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Analytics & Báo cáo
+    </div>
+    <div class="nav-item" onclick="goTo('renewal')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M13 8A5 5 0 1 1 3.5 4.5M3 2v3h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tái tục hợp đồng
+    </div>
+    <div class="nav-section">Hệ thống</div>
+    <div class="nav-item" onclick="goTo('userflow')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="3" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="3" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h3l2-4M8 8h2l1 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      User Flow Map
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">TH</div>
+      <div><div class="user-name">Trần Hương</div><div class="user-role">HR Manager · Cty ABC</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-breadcrumb" id="tb-page">Dashboard</div>
+    <div class="tb-right">
+      <div class="tb-badge"><div class="tb-dot"></div>Hợp đồng hiệu lực</div>
+      <div class="tb-notif" onclick="goTo('alerts')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1a5 5 0 0 1 5 5v3l1 2H2l1-2V6a5 5 0 0 1 5-5zM6.5 13.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">Tổng quan tháng 6/2025</div><div class="page-sub">Hợp đồng BHG-2025-0042 · 487 thành viên · Hiệu lực đến 31/12/2025</div></div>
+        <button class="btn-primary" onclick="goTo('claims')">+ Yêu cầu bồi thường mới</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card teal"><div class="stat-label">Thành viên hiệu lực</div><div class="stat-val" style="color:var(--teal)">487</div><div class="stat-change up">↑ 12 thêm mới tháng này</div></div>
+        <div class="stat-card amber"><div class="stat-label">Bồi thường tháng này</div><div class="stat-val" style="color:var(--amber)">142</div><div class="stat-change neutral">→ 18 đang xử lý</div></div>
+        <div class="stat-card green"><div class="stat-label">Loss ratio YTD</div><div class="stat-val" style="color:var(--green)">63%</div><div class="stat-change down">↓ Ngành TB: 72%</div></div>
+        <div class="stat-card red"><div class="stat-label">Phí chưa thanh toán</div><div class="stat-val" style="color:var(--green)">0đ</div><div class="stat-change up">✓ Đã thanh toán đủ</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Bồi thường gần nhất</div><a class="card-link" onclick="goTo('claims')">Xem tất cả →</a></div>
+          <div class="claim-row"><div class="claim-id">#BT-240601</div><div class="claim-info"><div class="claim-name">Nguyễn Văn Minh</div><div class="claim-type">Nội trú · BV Bạch Mai</div></div><div class="claim-amt">8.4 tr đ</div><div class="claim-status s-approved">Đã duyệt</div></div>
+          <div class="claim-row"><div class="claim-id">#BT-240598</div><div class="claim-info"><div class="claim-name">Lê Thị Thu Hà</div><div class="claim-type">Ngoại trú · Phòng khám FV</div></div><div class="claim-amt">1.2 tr đ</div><div class="claim-status s-approved">Đã duyệt</div></div>
+          <div class="claim-row"><div class="claim-id">#BT-240595</div><div class="claim-info"><div class="claim-name">Phạm Đức Hùng</div><div class="claim-type">Tai nạn · Chỉnh hình SG</div></div><div class="claim-amt">23.5 tr đ</div><div class="claim-status s-processing">Đang xử lý</div></div>
+          <div class="claim-row"><div class="claim-id">#BT-240591</div><div class="claim-info"><div class="claim-name">Trần Thị Lan</div><div class="claim-type">Thai sản · BV Từ Dũ</div></div><div class="claim-amt">15.0 tr đ</div><div class="claim-status s-pending">Chờ tài liệu</div></div>
+          <div class="claim-row"><div class="claim-id">#BT-240587</div><div class="claim-info"><div class="claim-name">Vũ Thành Nam</div><div class="claim-type">Nha khoa · Nha khoa 3T</div></div><div class="claim-amt">2.8 tr đ</div><div class="claim-status s-approved">Đã duyệt</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Sử dụng quyền lợi</div></div>
+          <div class="donut-wrap">
+            <div class="donut-center">
+              <svg viewBox="0 0 110 110" width="110" height="110">
+                <circle cx="55" cy="55" r="40" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="12"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--teal)" stroke-width="12" stroke-dasharray="158 251" stroke-dashoffset="63" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+              </svg>
+              <div class="donut-label"><div class="donut-pct">63%</div><div class="donut-sub">đã dùng</div></div>
+            </div>
+            <div class="util-rows">
+              <div class="util-row"><div class="util-name">Nội trú</div><div class="util-bar-bg"><div class="util-bar-fill" style="width:71%;background:var(--teal)"></div></div><div class="util-pct">71%</div></div>
+              <div class="util-row"><div class="util-name">Ngoại trú</div><div class="util-bar-bg"><div class="util-bar-fill" style="width:58%;background:var(--amber)"></div></div><div class="util-pct">58%</div></div>
+              <div class="util-row"><div class="util-name">Nha khoa</div><div class="util-bar-bg"><div class="util-bar-fill" style="width:42%;background:var(--green)"></div></div><div class="util-pct">42%</div></div>
+              <div class="util-row"><div class="util-name">Thai sản</div><div class="util-bar-bg"><div class="util-bar-fill" style="width:38%;background:rgba(224,82,82,.7)"></div></div><div class="util-pct">38%</div></div>
+              <div class="util-row"><div class="util-name">Tai nạn</div><div class="util-bar-bg"><div class="util-bar-fill" style="width:22%;background:rgba(255,255,255,.3)"></div></div><div class="util-pct">22%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Phí bảo hiểm vs Bồi thường — 6 tháng đầu năm</div>
+          <div class="chart-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>Bồi thường</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(0,180,160,.25)"></div>Phí bảo hiểm</div>
+          </div>
+        </div>
+        <div class="chart-bars">
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:42px;margin-top:-42px"></div><div class="bar-lbl">T1</div></div>
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:38px;margin-top:-38px"></div><div class="bar-lbl">T2</div></div>
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:52px;margin-top:-52px"></div><div class="bar-lbl">T3</div></div>
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:45px;margin-top:-45px"></div><div class="bar-lbl">T4</div></div>
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:60px;margin-top:-60px"></div><div class="bar-lbl">T5</div></div>
+          <div class="bar-col"><div class="bar-stack bar-premium" style="height:70px"></div><div class="bar-stack bar-claim" style="height:44px;margin-top:-44px"></div><div class="bar-lbl">T6</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="panel" id="panel-alerts">
+      <div class="page-header"><div><div class="page-title">Thông báo</div><div class="page-sub">3 thông báo cần xử lý</div></div></div>
+      <div class="alert-row"><div style="font-size:16px">⚠️</div><div><div class="alert-text">Hồ sơ #BT-240591 (Trần Thị Lan) chờ bổ sung tài liệu thai sản — còn 3 ngày</div><div class="alert-sub">Hôm nay, 09:14</div></div></div>
+      <div class="alert-row"><div style="font-size:16px">👥</div><div><div class="alert-text">5 nhân viên mới chưa được cập nhật vào hợp đồng bảo hiểm</div><div class="alert-sub">Hôm qua, 14:30</div></div></div>
+      <div class="alert-row"><div style="font-size:16px">📅</div><div><div class="alert-text">Hợp đồng BHG-2025-0042 hết hạn sau 180 ngày — cần bắt đầu quy trình tái tục</div><div class="alert-sub">3 ngày trước</div></div></div>
+      <div style="margin-top:16px"><button class="btn-primary" onclick="goTo('members')">Thêm thành viên mới →</button></div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="panel" id="panel-members">
+      <div class="page-header">
+        <div><div class="page-title">Quản lý thành viên</div><div class="page-sub">487 thành viên hiệu lực · 5 chờ kích hoạt</div></div>
+        <div style="display:flex;gap:8px"><button class="btn-ghost">↑ Upload Excel</button><button class="btn-primary">+ Thêm thành viên</button></div>
+      </div>
+      <div class="card">
+        <div class="search-row">
+          <input class="search-input" placeholder="Tìm kiếm tên, mã nhân viên, phòng ban..."/>
+          <div class="filter-btn">Phòng ban ▾</div>
+          <div class="filter-btn">Trạng thái ▾</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Họ tên / Mã NV</th><th>Phòng ban</th><th>Gói bảo hiểm</th><th>Hiệu lực từ</th><th>Claim YTD</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td><div class="member-name-cell"><div class="mini-avatar" style="background:#00967f">MN</div><div><div style="color:var(--text1);font-weight:500">Nguyễn Văn Minh</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">NV-1042</div></div></div></td><td>Kỹ thuật</td><td>Gói A — 200tr</td><td>01/01/2025</td><td style="color:var(--amber);font-family:var(--mono)">8.4 tr đ</td><td><span class="claim-status s-approved">Hiệu lực</span></td></tr>
+              <tr><td><div class="member-name-cell"><div class="mini-avatar" style="background:#185FA5">LH</div><div><div style="color:var(--text1);font-weight:500">Lê Thị Thu Hà</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">NV-0891</div></div></div></td><td>Marketing</td><td>Gói A — 200tr</td><td>01/01/2025</td><td style="color:var(--amber);font-family:var(--mono)">1.2 tr đ</td><td><span class="claim-status s-approved">Hiệu lực</span></td></tr>
+              <tr><td><div class="member-name-cell"><div class="mini-avatar" style="background:#534AB7">PH</div><div><div style="color:var(--text1);font-weight:500">Phạm Đức Hùng</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">NV-1156</div></div></div></td><td>Kinh doanh</td><td>Gói B — 300tr</td><td>01/03/2025</td><td style="color:var(--red);font-family:var(--mono)">23.5 tr đ</td><td><span class="claim-status s-processing">Có claim xử lý</span></td></tr>
+              <tr><td><div class="member-name-cell"><div class="mini-avatar" style="background:#D85A30">TL</div><div><div style="color:var(--text1);font-weight:500">Trần Thị Lan</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">NV-0723</div></div></div></td><td>Hành chính</td><td>Gói A — 200tr</td><td>01/01/2025</td><td style="color:var(--amber);font-family:var(--mono)">15.0 tr đ</td><td><span class="claim-status s-pending">Chờ tài liệu</span></td></tr>
+              <tr><td><div class="member-name-cell"><div class="mini-avatar" style="background:#3B6D11">VN</div><div><div style="color:var(--text1);font-weight:500">Vũ Thành Nam</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">NV-1388</div></div></div></td><td>Tài chính</td><td>Gói A — 200tr</td><td>01/05/2025</td><td style="color:var(--green);font-family:var(--mono)">2.8 tr đ</td><td><span class="claim-status s-approved">Hiệu lực</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text3)">Hiển thị 5 / 487 thành viên</div>
+          <div style="display:flex;gap:6px">
+            <div class="filter-btn" style="font-size:11px;padding:5px 10px">← Trước</div>
+            <div class="filter-btn" style="font-size:11px;padding:5px 10px;background:rgba(0,180,160,.1);border-color:rgba(0,180,160,.3);color:var(--teal)">1</div>
+            <div class="filter-btn" style="font-size:11px;padding:5px 10px">2</div>
+            <div class="filter-btn" style="font-size:11px;padding:5px 10px">Sau →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLAIMS -->
+    <div class="panel" id="panel-claims">
+      <div class="page-header">
+        <div><div class="page-title">Quản lý bồi thường</div><div class="page-sub">142 hồ sơ tháng 6 · 18 đang xử lý · Mục tiêu 48h</div></div>
+        <button class="btn-primary">+ Nộp hồ sơ mới</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card green"><div class="stat-label">Đã giải quyết</div><div class="stat-val" style="color:var(--green);font-size:20px">119</div><div class="stat-change up">TB: 28 giờ</div></div>
+        <div class="stat-card amber"><div class="stat-label">Đang xử lý</div><div class="stat-val" style="color:var(--amber);font-size:20px">18</div><div class="stat-change neutral">3 quá 48h</div></div>
+        <div class="stat-card red"><div class="stat-label">Chờ tài liệu</div><div class="stat-val" style="color:var(--red);font-size:20px">4</div><div class="stat-change down">Cần HR hỗ trợ</div></div>
+        <div class="stat-card teal"><div class="stat-label">Tổng bồi thường T6</div><div class="stat-val" style="color:var(--teal);font-size:20px">284tr</div><div class="stat-change neutral">Trong hạn mức</div></div>
+      </div>
+      <div class="card">
+        <div class="card-tabs">
+          <div class="card-tab on">Tất cả (142)</div>
+          <div class="card-tab">Đang xử lý (18)</div>
+          <div class="card-tab">Chờ tài liệu (4)</div>
+          <div class="card-tab">Đã giải quyết (119)</div>
+        </div>
+        <div class="claim-row"><div class="claim-id">#BT-240601</div><div class="claim-info"><div class="claim-name">Nguyễn Văn Minh</div><div class="claim-type">Nội trú · BV Bạch Mai · Phẫu thuật</div></div><div style="min-width:120px;font-size:11px;color:var(--text3)">02/06 · 14:22</div><div class="claim-amt">8.4 tr đ</div><div style="text-align:right"><span class="claim-status s-approved">Đã duyệt</span></div></div>
+        <div class="claim-row"><div class="claim-id">#BT-240595</div><div class="claim-info"><div class="claim-name">Phạm Đức Hùng</div><div class="claim-type">Tai nạn · BV Chỉnh hình · Gãy tay</div></div><div style="min-width:120px;font-size:11px;color:var(--text3)">01/06 · 09:15</div><div class="claim-amt">23.5 tr đ</div><div style="text-align:right"><span class="claim-status s-processing">Đang xử lý</span></div></div>
+        <div class="claim-row"><div class="claim-id">#BT-240591</div><div class="claim-info"><div class="claim-name">Trần Thị Lan</div><div class="claim-type">Thai sản · BV Từ Dũ · Sinh mổ</div></div><div style="min-width:120px;font-size:11px;color:var(--red)">28/05 · Quá 48h</div><div class="claim-amt">15.0 tr đ</div><div style="text-align:right"><span class="claim-status s-pending">Chờ tài liệu</span></div></div>
+        <div class="claim-row"><div class="claim-id">#BT-240587</div><div class="claim-info"><div class="claim-name">Vũ Thành Nam</div><div class="claim-type">Nha khoa · Nha khoa 3T · Điều trị tủy</div></div><div style="min-width:120px;font-size:11px;color:var(--text3)">27/05 · 16:40</div><div class="claim-amt">2.8 tr đ</div><div style="text-align:right"><span class="claim-status s-approved">Đã duyệt</span></div></div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="panel" id="panel-analytics">
+      <div class="page-header"><div><div class="page-title">Analytics & Báo cáo</div><div class="page-sub">6 tháng đầu năm 2025 · Hợp đồng BHG-2025-0042</div></div><button class="btn-ghost">↓ Tải PDF</button></div>
+      <div class="analytics-grid">
+        <div class="metric-big"><div class="metric-big-label">Loss ratio YTD</div><div class="metric-big-val" style="color:var(--green)">63%</div><div class="metric-big-sub">Tốt hơn TB ngành 72%</div></div>
+        <div class="metric-big"><div class="metric-big-label">Tổng bồi thường YTD</div><div class="metric-big-val" style="color:var(--amber)">1.26 tỷ</div><div class="metric-big-sub">/ 2 tỷ đ hạn mức năm</div></div>
+        <div class="metric-big"><div class="metric-big-label">Hồ sơ bình quân</div><div class="metric-big-val" style="color:var(--teal)">0.49</div><div class="metric-big-sub">Hồ sơ / người / 6 tháng</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Top nguyên nhân bồi thường</div><div style="font-size:11px;color:var(--text3)">Theo số tiền</div></div>
+          <div class="cause-row"><div class="cause-name">Nội trú — Phẫu thuật</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:100%"></div></div><div class="cause-pct">31%</div><div class="cause-amt">389 tr đ</div></div>
+          <div class="cause-row"><div class="cause-name">Nội trú — Điều trị nội khoa</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:77%"></div></div><div class="cause-pct">24%</div><div class="cause-amt">302 tr đ</div></div>
+          <div class="cause-row"><div class="cause-name">Thai sản — Sinh mổ</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:55%"></div></div><div class="cause-pct">17%</div><div class="cause-amt">214 tr đ</div></div>
+          <div class="cause-row"><div class="cause-name">Tai nạn lao động</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:39%"></div></div><div class="cause-pct">12%</div><div class="cause-amt">151 tr đ</div></div>
+          <div class="cause-row"><div class="cause-name">Ngoại trú — Bệnh mãn tính</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:26%"></div></div><div class="cause-pct">8%</div><div class="cause-amt">101 tr đ</div></div>
+          <div class="cause-row"><div class="cause-name">Nha khoa & khác</div><div class="cause-bar-bg"><div class="cause-bar-f" style="width:26%"></div></div><div class="cause-pct">8%</div><div class="cause-amt">101 tr đ</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">PTI Insight</div></div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px">Phân tích PTI cho thấy công ty có <span style="color:var(--teal);font-weight:500">3 ca phẫu thuật chỉnh hình</span> trong 6 tháng — cao hơn TB ngành cho nhóm 20–35 tuổi. PTI khuyến nghị xem xét chương trình <span style="color:var(--amber);font-weight:500">wellness & ergonomics</span> để giảm claim cuối năm.</div>
+          <div style="background:rgba(0,180,160,.07);border:1px solid rgba(0,180,160,.2);border-radius:8px;padding:12px">
+            <div style="font-size:11px;color:var(--teal);font-weight:500;margin-bottom:4px">Dự báo loss ratio cuối năm</div>
+            <div style="font-size:20px;font-weight:600;font-family:var(--mono);color:var(--teal)">68–72%</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Nếu xu hướng hiện tại tiếp tục</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENEWAL -->
+    <div class="panel" id="panel-renewal">
+      <div class="page-header"><div><div class="page-title">Tái tục hợp đồng</div><div class="page-sub">BHG-2025-0042 · Hết hạn 31/12/2025 · Còn 180 ngày</div></div><button class="btn-primary">Bắt đầu quy trình tái tục</button></div>
+      <div class="renewal-card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">Đề xuất tái tục từ PTI</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px">Dựa trên loss ratio 63% và hồ sơ rủi ro tốt — PTI đề xuất giữ nguyên hoặc giảm nhẹ phí.</div>
+        <div class="renewal-row"><div class="renewal-label">Phí năm hiện tại</div><div style="font-family:var(--mono);font-size:13px;font-weight:500">2,000,000,000 đ</div></div>
+        <div class="renewal-row"><div class="renewal-label">Loss ratio YTD</div><div style="color:var(--green);font-size:13px;font-weight:500">63% — Tốt</div></div>
+        <div class="renewal-row"><div class="renewal-label">Đề xuất phí năm 2026</div><div style="color:var(--teal);font-size:15px;font-weight:600;font-family:var(--mono)">1,920,000,000 – 2,050,000,000 đ</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-header"><div class="card-title">Checklist tái tục</div></div>
+          <div class="cause-row"><div class="cause-name" style="color:var(--green)">✓ Thanh toán phí đầy đủ</div></div>
+          <div class="cause-row"><div class="cause-name" style="color:var(--green)">✓ Cập nhật danh sách thành viên</div></div>
+          <div class="cause-row"><div class="cause-name" style="color:var(--amber)">→ Xem xét thay đổi quyền lợi</div></div>
+          <div class="cause-row"><div class="cause-name" style="color:var(--text3)">○ Ký hợp đồng tái tục (e-signature)</div></div>
+          <div class="cause-row"><div class="cause-name" style="color:var(--text3)">○ Thanh toán phí năm 2026</div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Lịch trình</div></div>
+          <div class="cause-row"><div class="cause-name">Nhận đề xuất từ PTI</div><div class="cause-pct" style="color:var(--green)">Xong</div></div>
+          <div class="cause-row"><div class="cause-name">Họp review nội bộ</div><div class="cause-pct" style="color:var(--amber)">T7/2025</div></div>
+          <div class="cause-row"><div class="cause-name">Đàm phán điều khoản</div><div class="cause-pct" style="color:var(--text3)">T9/2025</div></div>
+          <div class="cause-row"><div class="cause-name">Ký hợp đồng mới</div><div class="cause-pct" style="color:var(--text3)">T11/2025</div></div>
+          <div class="cause-row"><div class="cause-name">Hiệu lực 01/01/2026</div><div class="cause-pct" style="color:var(--text3)">T1/2026</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USER FLOW -->
+    <div class="panel" id="panel-userflow">
+      <div class="page-header"><div><div class="page-title">User Flow Map — HR Manager</div><div class="page-sub">Hành trình người dùng qua các tác vụ chính</div></div></div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:14px">Flow 1 — Nộp yêu cầu bồi thường</div>
+        <div class="flow-step">
+          <div class="flow-node start"><div class="fn-label">Bắt đầu</div><div class="fn-text">Đăng nhập Portal</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Điều hướng</div><div class="fn-text">Bồi thường → Nộp mới</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Tìm kiếm</div><div class="fn-text">Chọn thành viên</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node decision"><div class="fn-label">Phân loại</div><div class="fn-text">Loại claim & upload</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node end"><div class="fn-label">Xác nhận</div><div class="fn-text">Nhận mã hồ sơ</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">Mục tiêu: &lt;5 phút · AI OCR tự đọc hóa đơn · Tracking real-time</div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:14px">Flow 2 — Thêm thành viên mới</div>
+        <div class="flow-step">
+          <div class="flow-node start"><div class="fn-label">Bắt đầu</div><div class="fn-text">Thành viên → Thêm mới</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node decision"><div class="fn-label">Chọn cách</div><div class="fn-text">Nhập tay / Excel</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Nhập liệu</div><div class="fn-text">Thông tin cá nhân</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Chọn gói</div><div class="fn-text">Gói A / B / C</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node end"><div class="fn-label">Hiệu lực</div><div class="fn-text">Active trong 24h</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">Tự động tính phí · Email xác nhận · Thẻ số ngay lập tức</div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:14px">Flow 3 — Xuất báo cáo loss ratio</div>
+        <div class="flow-step">
+          <div class="flow-node start"><div class="fn-label">Bắt đầu</div><div class="fn-text">Analytics → Báo cáo</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Chọn kỳ</div><div class="fn-text">Tháng / Quý / Năm</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><div class="fn-label">Preview</div><div class="fn-text">Dashboard on-screen</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node decision"><div class="fn-label">Xuất file</div><div class="fn-text">PDF / Excel / API</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node end"><div class="fn-label">Hoàn tất</div><div class="fn-text">Tải về / Email</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">Tự động gửi email đầu tháng · Schedule định kỳ · Format chuẩn CFO</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const pages={dashboard:'Dashboard',alerts:'Thông báo',members:'Thành viên',claims:'Bồi thường',analytics:'Analytics',renewal:'Tái tục',userflow:'User Flow Map'};
+function goTo(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('panel-'+id);
+  if(p)p.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');
+  });
+  document.getElementById('tb-page').textContent=pages[id]||id;
+}
+document.querySelectorAll('.card-tab').forEach(t=>{
+  t.onclick=function(){
+    t.closest('.card-tabs').querySelectorAll('.card-tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+  }
+});
+</script>
+</body>
+</html>

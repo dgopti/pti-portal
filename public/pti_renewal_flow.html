@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTI — Tái tục hợp đồng 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#162233;--navy3:#1e3048;
+  --teal:#00b4a0;--teal2:#00967f;
+  --amber:#f5a623;--red:#e05252;--green:#3db88a;--purple:#7c6af7;
+  --text1:#f0f4f8;--text2:#8fa3ba;--text3:#4d6b85;
+  --border:rgba(255,255,255,.07);--card:#162233;--card2:#1a2a3d;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+body{font-family:var(--sans);background:var(--navy);color:var(--text1);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{height:56px;background:var(--navy2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;gap:16px;position:sticky;top:0;z-index:200}
+.logo-mark{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.logo-text{font-size:14px;font-weight:600;letter-spacing:-.3px}
+.topbar-sep{height:20px;width:1px;background:var(--border);margin:0 8px}
+.topbar-page{font-size:12px;color:var(--text2)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.tb-badge{display:flex;align-items:center;gap:6px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.3);padding:4px 11px;border-radius:20px;font-size:11px;color:var(--amber)}
+.countdown{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--amber)}
+
+/* ── WIZARD SHELL ── */
+.wizard-wrap{max-width:1100px;margin:0 auto;padding:32px}
+.wizard-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;gap:20px;flex-wrap:wrap}
+.wh-left .page-title{font-size:22px;font-weight:600;letter-spacing:-.5px;margin-bottom:4px}
+.wh-left .page-sub{font-size:12px;color:var(--text2)}
+.steps{display:flex;align-items:center;gap:0}
+.step-item{display:flex;align-items:center;gap:0}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;transition:all .25s;flex-shrink:0;position:relative}
+.step-circle.done{background:var(--teal);color:#fff}
+.step-circle.done::after{content:'✓';font-size:11px}
+.step-circle.done span{display:none}
+.step-circle.active{background:var(--teal);color:#fff;box-shadow:0 0 0 5px rgba(0,180,160,.18)}
+.step-circle.future{background:var(--navy3);color:var(--text3);border:1px solid var(--border)}
+.step-meta{margin-left:9px;margin-right:4px}
+.step-num{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:500}
+.step-name{font-size:12px;font-weight:500;color:var(--text2);white-space:nowrap}
+.step-name.active,.step-name.done{color:var(--text1)}
+.step-line{width:28px;height:1px;background:var(--border);margin:0 4px;flex-shrink:0;transition:background .3s}
+.step-line.done{background:var(--teal)}
+
+/* ── SHARED COMPONENTS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+.btn{border:none;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:10px 20px}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--card2);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{color:var(--text1);border-color:rgba(255,255,255,.15)}
+.btn-ghost{background:transparent;color:var(--teal);border:1px solid rgba(0,180,160,.35)}
+.btn-ghost:hover{background:rgba(0,180,160,.07)}
+.btn-lg{padding:13px 28px;font-size:14px;border-radius:12px}
+.btn-full{width:100%;justify-content:center}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+.t-green{background:rgba(61,184,138,.14);color:var(--green)}
+.t-amber{background:rgba(245,166,35,.14);color:var(--amber)}
+.t-red{background:rgba(224,82,82,.14);color:var(--red)}
+.t-teal{background:rgba(0,180,160,.14);color:var(--teal)}
+.t-purple{background:rgba(124,106,247,.14);color:var(--purple)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.mono{font-family:var(--mono)}
+
+/* Step panels */
+.step-panel{display:none;animation:fadeUp .22s ease}
+.step-panel.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.wizard-footer{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.wf-hint{font-size:12px;color:var(--text3)}
+
+/* ── STEP 1: REVIEW PROPOSAL ── */
+.contract-hero{background:linear-gradient(135deg,rgba(0,180,160,.14),rgba(0,150,130,.04));border:1px solid rgba(0,180,160,.25);border-radius:14px;padding:28px;margin-bottom:20px;display:flex;align-items:flex-start;gap:28px}
+.contract-icon{width:56px;height:56px;background:rgba(0,180,160,.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.contract-id{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:4px}
+.contract-name{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px}
+.contract-meta{display:flex;gap:12px;flex-wrap:wrap}
+.contract-meta-item{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px}
+
+.compare-table{width:100%;border-collapse:collapse}
+.compare-table th{text-align:left;padding:10px 14px;font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+.compare-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+.compare-table tr:last-child td{border:none}
+.compare-table .row-label{color:var(--text2);font-size:12px}
+.compare-table .old-val{color:var(--text2);font-family:var(--mono)}
+.compare-table .new-val{font-weight:600;font-family:var(--mono)}
+.change-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.change-up{background:rgba(61,184,138,.12);color:var(--green)}
+.change-down{background:rgba(224,82,82,.12);color:var(--red)}
+.change-neutral{background:rgba(77,107,133,.12);color:var(--text3)}
+
+.pti-note{background:linear-gradient(135deg,rgba(124,106,247,.1),rgba(100,80,230,.04));border:1px solid rgba(124,106,247,.2);border-radius:12px;padding:18px;margin-top:4px}
+.pti-note-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pti-note-icon{width:22px;height:22px;background:var(--purple);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700}
+.pti-note-label{font-size:11px;font-weight:600;color:var(--purple)}
+.pti-note-body{font-size:12px;color:var(--text2);line-height:1.7}
+.pti-note-body strong{color:var(--text1)}
+
+.timeline-h{display:flex;gap:0}
+.tl-h-item{flex:1;padding:14px 16px;border:1px solid var(--border);background:var(--card);font-size:12px;position:relative}
+.tl-h-item:first-child{border-radius:10px 0 0 10px}
+.tl-h-item:last-child{border-radius:0 10px 10px 0}
+.tl-h-item.done{border-color:rgba(61,184,138,.3);background:rgba(61,184,138,.05)}
+.tl-h-item.active{border-color:rgba(0,180,160,.4);background:rgba(0,180,160,.07)}
+.tl-h-date{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:3px}
+.tl-h-name{font-weight:500}
+.tl-h-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── STEP 2: NEGOTIATE ── */
+.benefit-toggle-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.benefit-toggle-row:last-child{border:none}
+.btn-icon{flex:1}
+.b-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.b-desc{font-size:11px;color:var(--text3)}
+.b-current{font-family:var(--mono);font-size:12px;color:var(--text2);min-width:100px;text-align:right}
+.b-arrow{color:var(--text3);font-size:13px;min-width:20px;text-align:center}
+.b-new{font-family:var(--mono);font-size:12px;font-weight:600;min-width:110px;text-align:right}
+.toggle{position:relative;width:38px;height:21px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--navy3);border-radius:21px;border:1px solid var(--border);cursor:pointer;transition:background .2s}
+.toggle input:checked+.toggle-track{background:var(--teal)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:15px;height:15px;background:#fff;border-radius:50%;transition:transform .2s;pointer-events:none}
+.toggle input:checked~.toggle-thumb{transform:translateX(17px)}
+
+.si-slider-wrap{margin-top:6px}
+.si-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--navy3);outline:none;cursor:pointer}
+.si-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--teal);cursor:pointer;border:2px solid var(--navy)}
+.si-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--teal);margin-top:6px}
+
+.deductible-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.ded-card{padding:10px;border:2px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--card2)}
+.ded-card:hover{border-color:rgba(0,180,160,.3)}
+.ded-card.selected{border-color:var(--teal);background:rgba(0,180,160,.09)}
+.ded-val{font-family:var(--mono);font-size:13px;font-weight:600;margin-bottom:2px}
+.ded-discount{font-size:10px;color:var(--green)}
+.ded-note{font-size:10px;color:var(--text3)}
+
+.copay-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.copay-card{padding:8px 4px;border:2px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;transition:all .15s;background:var(--card2)}
+.copay-card:hover{border-color:rgba(0,180,160,.3)}
+.copay-card.selected{border-color:var(--teal);background:rgba(0,180,160,.09)}
+.copay-val{font-family:var(--mono);font-size:13px;font-weight:600}
+.copay-effect{font-size:9px;color:var(--text3);margin-top:2px}
+
+.price-summary{background:var(--card2);border-radius:12px;padding:20px;position:sticky;top:76px}
+.ps-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.ps-row:last-child{border:none}
+.ps-label{color:var(--text2)}
+.ps-val{font-family:var(--mono);font-weight:500}
+.ps-total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;border-top:1.5px solid var(--border);margin-top:4px}
+.ps-total-label{font-size:14px;font-weight:600}
+.ps-total-val{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--teal)}
+.price-change{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px}
+.price-change.down{color:var(--green)}
+.price-change.up{color:var(--red)}
+
+.chat-thread{display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto;padding:4px 0;margin-bottom:12px}
+.chat-msg{padding:10px 14px;border-radius:12px;max-width:85%;font-size:12px;line-height:1.6}
+.chat-msg.pti{background:var(--card2);border:1px solid var(--border);border-radius:12px 12px 12px 4px;align-self:flex-start}
+.chat-msg.hr{background:rgba(0,180,160,.12);border:1px solid rgba(0,180,160,.2);border-radius:12px 12px 4px 12px;align-self:flex-end;text-align:right}
+.chat-who{font-size:10px;color:var(--text3);margin-bottom:4px}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--text1);font-size:12px;font-family:var(--sans);outline:none}
+.chat-input:focus{border-color:rgba(0,180,160,.4)}
+.chat-input::placeholder{color:var(--text3)}
+
+/* ── STEP 3: E-SIGNATURE ── */
+.sign-layout{display:grid;grid-template-columns:1fr 380px;gap:20px}
+.doc-viewer{background:var(--navy);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.doc-toolbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.doc-toolbar-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--sans)}
+.doc-toolbar-btn:hover{color:var(--text1);background:rgba(255,255,255,.04)}
+.doc-page-info{font-size:11px;color:var(--text3);margin-left:auto}
+.doc-content{padding:28px;font-size:12px;line-height:1.8;color:var(--text2);max-height:540px;overflow-y:auto}
+.doc-content h3{font-size:14px;color:var(--text1);margin:18px 0 8px;font-weight:600}
+.doc-content p{margin-bottom:10px}
+.doc-content table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px}
+.doc-content th{background:var(--card2);padding:7px 10px;text-align:left;color:var(--text1);font-weight:500;border-bottom:1px solid var(--border)}
+.doc-content td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2)}
+.doc-highlight{background:rgba(245,166,35,.1);border-left:3px solid var(--amber);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+
+.sign-panel-box{position:sticky;top:76px}
+.sign-checklist{margin-bottom:18px}
+.sc-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:color .12s}
+.sc-item:hover{color:var(--teal)}
+.sc-item:last-child{border:none}
+.sc-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.sc-check.done{background:var(--teal);border-color:var(--teal)}
+.sc-check.done::after{content:'✓';font-size:10px;color:#fff}
+.sc-text{flex:1}
+
+.sig-box{background:var(--card2);border:2px dashed rgba(0,180,160,.3);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:14px;position:relative}
+.sig-box:hover,.sig-box.active{border-color:var(--teal);background:rgba(0,180,160,.05)}
+.sig-box-canvas{width:100%;height:80px;border-radius:8px;display:none}
+.sig-placeholder{padding:24px 0}
+.sig-hint{font-size:12px;color:var(--text3);margin-top:6px}
+.sig-clear{font-size:11px;color:var(--red);cursor:pointer;text-decoration:underline;display:none}
+canvas{cursor:crosshair;touch-action:none}
+
+.otp-row{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.otp-input{width:52px;text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 8px;color:var(--text1);font-size:20px;font-family:var(--mono);font-weight:600;outline:none}
+.otp-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,180,160,.08)}
+.otp-sep{color:var(--text3);font-size:18px}
+
+.otp-status{display:none;font-size:12px;padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.otp-status.ok{background:rgba(61,184,138,.1);border:1px solid rgba(61,184,138,.2);color:var(--green)}
+.otp-status.err{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.2);color:var(--red)}
+
+/* ── STEP 4: CONFIRMATION ── */
+.success-hero{text-align:center;padding:36px 20px 28px;position:relative;overflow:hidden}
+.success-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.success-ring{border-radius:50%;border:1px solid rgba(0,180,160,.12);position:absolute;animation:ringPulse 3s ease-out infinite}
+@keyframes ringPulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+.success-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--teal),var(--teal2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;position:relative;z-index:1;box-shadow:0 0 0 12px rgba(0,180,160,.1)}
+.success-title{font-size:22px;font-weight:600;letter-spacing:-.4px;margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--text2);line-height:1.6}
+.confirm-id{font-family:var(--mono);font-size:20px;color:var(--teal);font-weight:600;margin:14px 0 4px}
+.confirm-id-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+
+.next-steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.ns-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.ns-icon{font-size:20px;flex-shrink:0}
+.ns-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.ns-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+.download-row{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo-mark">
+    <div class="logo-icon">PTI</div>
+    <div>
+      <div class="logo-text">PTI Business</div>
+    </div>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-page">Tái tục hợp đồng BHG-2025-0042</div>
+  <div class="topbar-right">
+    <div class="tb-badge">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Hết hạn sau <span class="countdown" id="countdown">180 ngày</span>
+    </div>
+  </div>
+</div>
+
+<div class="wizard-wrap">
+
+  <!-- WIZARD HEADER -->
+  <div class="wizard-header">
+    <div class="wh-left">
+      <div class="page-title">Tái tục hợp đồng 2026</div>
+      <div class="page-sub">Công ty ABC · 487 thành viên · Hiệu lực mới từ 01/01/2026</div>
+    </div>
+    <div class="steps" id="steps-nav">
+      <div class="step-item">
+        <div class="step-circle active" id="sc1"><span>1</span></div>
+        <div class="step-meta"><div class="step-num">Bước 1</div><div class="step-name active" id="sn1">Xem đề xuất</div></div>
+      </div>
+      <div class="step-line" id="sl1"></div>
+      <div class="step-item">
+        <div class="step-circle future" id="sc2"><span>2</span></div>
+        <div class="step-meta"><div class="step-num">Bước 2</div><div class="step-name future" id="sn2">Đàm phán</div></div>
+      </div>
+      <div class="step-line" id="sl2"></div>
+      <div class="step-item">
+        <div class="step-circle future" id="sc3"><span>3</span></div>
+        <div class="step-meta"><div class="step-num">Bước 3</div><div class="step-name future" id="sn3">Ký hợp đồng</div></div>
+      </div>
+      <div class="step-line" id="sl3"></div>
+      <div class="step-item">
+        <div class="step-circle future" id="sc4"><span>4</span></div>
+        <div class="step-meta"><div class="step-num">Bước 4</div><div class="step-name future" id="sn4">Hoàn tất</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 1: REVIEW ══════════ -->
+  <div class="step-panel on" id="step1">
+
+    <!-- Contract hero -->
+    <div class="contract-hero">
+      <div class="contract-icon">📋</div>
+      <div style="flex:1">
+        <div class="contract-id">Hợp đồng hiện tại · BHG-2025-0042</div>
+        <div class="contract-name">Bảo hiểm sức khỏe nhóm — Công ty TNHH ABC</div>
+        <div class="contract-meta">
+          <div class="contract-meta-item">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            01/01/2025 – 31/12/2025
+          </div>
+          <div class="contract-meta-item">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            487 thành viên
+          </div>
+          <div class="contract-meta-item">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4zM2 4l6-3 6 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Phí năm: 2,000,000,000đ
+          </div>
+          <span class="tag t-green"><span class="dot" style="background:var(--green)"></span>Loss ratio: 63% — Tốt</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="sl">Đề xuất từ PTI</div>
+        <div style="font-size:28px;font-weight:600;font-family:var(--mono);color:var(--teal)">1,960,000,000đ</div>
+        <div style="font-size:11px;color:var(--green);margin-top:3px">↓ Giảm 2% so với năm 2025</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px">Do loss ratio tốt hơn trung bình ngành</div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="sl" style="margin-bottom:10px">Lộ trình tái tục</div>
+    <div class="timeline-h" style="margin-bottom:20px">
+      <div class="tl-h-item done">
+        <div class="tl-h-date">01/07/2025</div>
+        <div class="tl-h-name">PTI gửi đề xuất</div>
+        <div class="tl-h-sub" style="color:var(--green)">✓ Hoàn thành</div>
+      </div>
+      <div class="tl-h-item active">
+        <div class="tl-h-date">Hôm nay</div>
+        <div class="tl-h-name">HR xem xét & đàm phán</div>
+        <div class="tl-h-sub" style="color:var(--teal)">→ Đang thực hiện</div>
+      </div>
+      <div class="tl-h-item">
+        <div class="tl-h-date">31/10/2025</div>
+        <div class="tl-h-name">Ký hợp đồng</div>
+        <div class="tl-h-sub">Hạn chót để ký</div>
+      </div>
+      <div class="tl-h-item">
+        <div class="tl-h-date">15/11/2025</div>
+        <div class="tl-h-name">Thanh toán phí</div>
+        <div class="tl-h-sub">Trước ngày hiệu lực</div>
+      </div>
+      <div class="tl-h-item">
+        <div class="tl-h-date">01/01/2026</div>
+        <div class="tl-h-name">Hiệu lực mới</div>
+        <div class="tl-h-sub">487+ thành viên</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <!-- Compare table -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border)">
+            <div class="card-title" style="margin:0">So sánh điều khoản 2025 → 2026</div>
+          </div>
+          <table class="compare-table">
+            <thead><tr><th>Điều khoản</th><th>Năm 2025</th><th>Đề xuất 2026</th><th>Thay đổi</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="row-label">Phí bảo hiểm/năm</td>
+                <td class="old-val">2,000,000,000đ</td>
+                <td class="new-val" style="color:var(--green)">1,960,000,000đ</td>
+                <td><span class="change-badge change-up">↓ 2%</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Số thành viên</td>
+                <td class="old-val">475 → 487</td>
+                <td class="new-val" style="color:var(--teal)">487 (hiện tại)</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Nội trú (Gói A)</td>
+                <td class="old-val">200,000,000đ</td>
+                <td class="new-val">200,000,000đ</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Nội trú (Gói B)</td>
+                <td class="old-val">300,000,000đ</td>
+                <td class="new-val" style="color:var(--teal)">350,000,000đ</td>
+                <td><span class="change-badge change-up">↑ +50tr</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Nội trú (Gói C)</td>
+                <td class="old-val">500,000,000đ</td>
+                <td class="new-val">500,000,000đ</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Ngoại trú (Gói A)</td>
+                <td class="old-val">12,000,000đ</td>
+                <td class="new-val" style="color:var(--teal)">15,000,000đ</td>
+                <td><span class="change-badge change-up">↑ +3tr</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Khấu trừ (deductible)</td>
+                <td class="old-val">Không có</td>
+                <td class="new-val">Không có</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Đồng chi trả</td>
+                <td class="old-val">10%</td>
+                <td class="new-val">10%</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Phạm vi địa lý</td>
+                <td class="old-val">Việt Nam</td>
+                <td class="new-val">Việt Nam</td>
+                <td><span class="change-badge change-neutral">→ Giữ</span></td>
+              </tr>
+              <tr>
+                <td class="row-label">Thai sản (Gói B, C)</td>
+                <td class="old-val">40,000,000đ</td>
+                <td class="new-val" style="color:var(--teal)">45,000,000đ</td>
+                <td><span class="change-badge change-up">↑ +5tr</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <!-- PTI Note -->
+        <div class="pti-note" style="margin-bottom:16px">
+          <div class="pti-note-header">
+            <div class="pti-note-icon">AI</div>
+            <div class="pti-note-label">Lý giải đề xuất từ PTI</div>
+          </div>
+          <div class="pti-note-body">
+            Loss ratio 2025 của Công ty ABC đạt <strong>63% — tốt hơn trung bình ngành 9 điểm</strong>. PTI đề xuất giảm phí 2% như phần thưởng cho quản lý rủi ro tốt.<br><br>
+            Đồng thời PTI đề xuất <strong>tăng hạn mức Gói B và ngoại trú</strong> để phản ánh mức lạm phát y tế ~8% năm 2025 — giữ nguyên giá trị thực của quyền lợi cho nhân viên.<br><br>
+            <span style="color:var(--teal)">Tổng thể: cùng số phí, nhận được quyền lợi tốt hơn.</span>
+          </div>
+        </div>
+
+        <!-- Loss ratio card -->
+        <div class="card-sm" style="margin-bottom:16px">
+          <div class="card-title">Hiệu suất 2025 — lý do PTI ưu đãi</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="text-align:center;padding:12px;background:var(--card2);border-radius:10px">
+              <div class="sl">Loss ratio</div>
+              <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--green)">63%</div>
+              <div style="font-size:10px;color:var(--text3)">TB ngành: 72%</div>
+            </div>
+            <div style="text-align:center;padding:12px;background:var(--card2);border-radius:10px">
+              <div class="sl">Claim TB</div>
+              <div style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--teal)">0.49</div>
+              <div style="font-size:10px;color:var(--text3)">Hồ sơ/người</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions -->
+        <div class="card-sm">
+          <div class="card-title">Câu hỏi thường gặp về tái tục</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7">
+            <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)"><strong style="color:var(--text1)">Có thể thay đổi số thành viên không?</strong><br>Có — thêm/bớt thành viên sẽ điều chỉnh phí theo ngày, không cần ký lại toàn bộ hợp đồng.</div>
+            <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)"><strong style="color:var(--text1)">Quyền lợi mới có hồi tố không?</strong><br>Tăng hạn mức Gói B và Thai sản áp dụng từ 01/01/2026 — không hồi tố claim năm 2025.</div>
+            <div><strong style="color:var(--text1)">Có thể đàm phán thêm không?</strong><br>Có — bước tiếp theo sẽ cho phép điều chỉnh khấu trừ, đồng chi trả và quyền lợi bổ sung.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <div class="wf-hint">Xem xét kỹ trước khi tiếp tục — bạn có thể đàm phán ở bước sau</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary">Tải đề xuất PDF</button>
+        <button class="btn btn-primary" onclick="goStep(2)">
+          Tiếp tục → Đàm phán điều khoản
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 2: NEGOTIATE ══════════ -->
+  <div class="step-panel" id="step2">
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:20px">
+      <div>
+        <!-- SI -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="var(--teal)" stroke-width="1.4"/><path d="M2 7h12" stroke="var(--teal)" stroke-width="1.4" stroke-linecap="round"/><path d="M5 10h3M5 12h2" stroke="var(--teal)" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Hạn mức bảo hiểm (Sum Insured)
+          </div>
+
+          <div class="benefit-toggle-row">
+            <div class="btn-icon">
+              <div class="b-name">Nội trú — Gói A</div>
+              <div class="b-desc">Đang áp dụng cho 185 thành viên</div>
+            </div>
+            <div class="b-current">200 tr</div>
+            <div class="b-arrow">→</div>
+            <div class="b-new" style="color:var(--text2)" id="sia-val">200 tr</div>
+            <label class="toggle"><input type="checkbox" onchange="toggleSI('a',this.checked)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div id="sia-slider" style="display:none;padding:8px 0 14px;border-bottom:1px solid var(--border)">
+            <div class="si-slider-wrap">
+              <input type="range" class="si-slider" min="100" max="500" step="50" value="200" oninput="updateSI('a',this.value)">
+              <div class="si-val" id="sia-display">200,000,000đ</div>
+            </div>
+          </div>
+
+          <div class="benefit-toggle-row">
+            <div class="btn-icon">
+              <div class="b-name">Nội trú — Gói B</div>
+              <div class="b-desc">Áp dụng cho 245 thành viên · PTI đề xuất tăng lên 350tr</div>
+            </div>
+            <div class="b-current">300 tr</div>
+            <div class="b-arrow">→</div>
+            <div class="b-new" style="color:var(--teal)" id="sib-val">350 tr <span class="tag t-teal" style="font-size:9px">Đề xuất</span></div>
+            <label class="toggle"><input type="checkbox" checked onchange="toggleSI('b',this.checked)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div id="sib-slider" style="padding:8px 0 14px;border-bottom:1px solid var(--border)">
+            <div class="si-slider-wrap">
+              <input type="range" class="si-slider" min="100" max="500" step="50" value="350" oninput="updateSI('b',this.value)">
+              <div class="si-val" id="sib-display">350,000,000đ</div>
+            </div>
+          </div>
+
+          <div class="benefit-toggle-row">
+            <div class="btn-icon">
+              <div class="b-name">Ngoại trú — Gói A</div>
+              <div class="b-desc">PTI đề xuất tăng từ 12tr → 15tr</div>
+            </div>
+            <div class="b-current">12 tr</div>
+            <div class="b-arrow">→</div>
+            <div class="b-new" style="color:var(--teal)" id="op-val">15 tr <span class="tag t-teal" style="font-size:9px">Đề xuất</span></div>
+            <label class="toggle"><input type="checkbox" checked onchange="toggleOP(this.checked)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div id="op-slider" style="padding:8px 0 14px">
+            <div class="si-slider-wrap">
+              <input type="range" class="si-slider" min="8" max="30" step="1" value="15" oninput="updateOP(this.value)">
+              <div class="si-val" id="op-display">15,000,000đ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deductible -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Khấu trừ ban đầu (Deductible) — Giảm phí đáng kể
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">Áp dụng khấu trừ ban đầu trên mỗi hồ sơ nội trú giúp <strong style="color:var(--text1)">giảm phí đáng kể</strong> — phù hợp với doanh nghiệp có quỹ phúc lợi riêng hoặc muốn kiểm soát chi phí tốt hơn.</div>
+          <div class="deductible-grid" id="ded-grid">
+            <div class="ded-card selected" onclick="selectDed(this,'0')"><div class="ded-val">Không</div><div class="ded-discount">0% giảm phí</div><div class="ded-note">Hiện tại</div></div>
+            <div class="ded-card" onclick="selectDed(this,'500000')"><div class="ded-val">500k</div><div class="ded-discount">↓ ~4% phí</div><div class="ded-note">/ hồ sơ nội trú</div></div>
+            <div class="ded-card" onclick="selectDed(this,'1000000')"><div class="ded-val">1 triệu</div><div class="ded-discount">↓ ~7% phí</div><div class="ded-note">/ hồ sơ nội trú</div></div>
+            <div class="ded-card" onclick="selectDed(this,'2000000')"><div class="ded-val">2 triệu</div><div class="ded-discount">↓ ~11% phí</div><div class="ded-note">/ hồ sơ nội trú</div></div>
+          </div>
+        </div>
+
+        <!-- Co-pay -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--purple)" stroke-width="1.4"/><path d="M8 5v2.5M8 9.5v1" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Đồng chi trả (Co-payment)
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Phần trăm chi phí nhân viên tự chịu trên mỗi lần claim. Co-pay cao hơn → phí thấp hơn, nhưng nhân viên chịu thêm.</div>
+          <div class="copay-grid" id="copay-grid">
+            <div class="copay-card" onclick="selectCopay(this,'0')"><div class="copay-val">0%</div><div class="copay-effect">+12% phí</div></div>
+            <div class="copay-card" onclick="selectCopay(this,'10')"><div class="copay-val">10%</div><div class="copay-effect">Hiện tại</div></div>
+            <div class="copay-card selected" onclick="selectCopay(this,'10')"><div class="copay-val">10%</div><div class="copay-effect">→ Giữ</div></div>
+            <div class="copay-card" onclick="selectCopay(this,'20')"><div class="copay-val">20%</div><div class="copay-effect">↓ ~8% phí</div></div>
+            <div class="copay-card" onclick="selectCopay(this,'30')"><div class="copay-val">30%</div><div class="copay-effect">↓ ~14% phí</div></div>
+          </div>
+          <div id="copay0-warning" style="display:none;margin-top:10px;padding:10px 14px;background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.2);border-radius:8px;font-size:12px;color:var(--red)">
+            ⚠ Co-payment 0% yêu cầu phê duyệt từ Ban giám đốc PTI — thời gian xử lý thêm 5–7 ngày làm việc.
+          </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v7a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="var(--green)" stroke-width="1.3"/></svg>
+            Trao đổi trực tiếp với chuyên viên PTI
+          </div>
+          <div class="chat-thread" id="chat-thread">
+            <div class="chat-msg pti">
+              <div class="chat-who">Nguyễn Bích Phương · PTI Account Manager</div>
+              Chào chị Trần Hương, tôi là Phương phụ trách hợp đồng của Công ty ABC. Chị có câu hỏi nào về đề xuất tái tục không ạ? Chúng tôi sẵn sàng điều chỉnh theo nhu cầu của công ty.
+            </div>
+            <div class="chat-msg hr">
+              <div class="chat-who">Trần Hương · HR Manager</div>
+              Chào Phương, tôi muốn hỏi về khả năng tăng hạn mức thai sản lên 50 triệu cho Gói B được không?
+            </div>
+            <div class="chat-msg pti">
+              <div class="chat-who">Nguyễn Bích Phương · PTI</div>
+              Được ạ! Nâng thai sản Gói B từ 45tr lên 50tr sẽ tăng phí thêm ~0.8% tương đương khoảng 15.7 triệu/năm. Nếu chị đồng ý, tôi sẽ cập nhật vào bảng đề xuất và phản ánh trong bước ký hợp đồng.
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" placeholder="Nhập câu hỏi cho PTI..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn btn-primary" style="padding:9px 16px" onclick="sendChat()">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M14 2L2 8l4 2 6-6-6 6 2 4z" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky price summary -->
+      <div>
+        <div class="price-summary">
+          <div class="sl">Tóm tắt điều chỉnh phí</div>
+          <div class="ps-row"><div class="ps-label">Phí gốc PTI đề xuất</div><div class="ps-val">1,960,000,000đ</div></div>
+          <div class="ps-row" id="ps-sib"><div class="ps-label">Tăng SI Gói B (+50tr)</div><div class="ps-val" style="color:var(--red)">+19,600,000đ</div></div>
+          <div class="ps-row" id="ps-op"><div class="ps-label">Tăng Ngoại trú (+3tr)</div><div class="ps-val" style="color:var(--red)">+5,880,000đ</div></div>
+          <div class="ps-row" id="ps-ded" style="display:none"><div class="ps-label" id="ps-ded-label">Khấu trừ 500k</div><div class="ps-val" style="color:var(--green)" id="ps-ded-val">−0đ</div></div>
+          <div class="ps-row" id="ps-copay" style="display:none"><div class="ps-label" id="ps-copay-label">Đồng chi trả 20%</div><div class="ps-val" style="color:var(--green)" id="ps-copay-val">−0đ</div></div>
+          <div class="ps-total">
+            <div class="ps-total-label">Phí đề xuất cuối</div>
+            <div class="ps-total-val" id="ps-final">1,985,480,000đ</div>
+          </div>
+          <div class="price-change down" id="price-vs-2025">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 9V3M3 6l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Giảm 14,520,000đ so với 2025
+          </div>
+
+          <div class="divider"></div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Phí theo thành viên:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px">
+            <div style="background:var(--card2);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:10px;color:var(--text3)">Gói A / tháng</div>
+              <div style="font-family:var(--mono);font-size:13px;font-weight:600;margin-top:2px">410,000đ</div>
+            </div>
+            <div style="background:rgba(0,180,160,.08);border:1px solid rgba(0,180,160,.2);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:10px;color:var(--teal)">Gói B / tháng</div>
+              <div style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--teal);margin-top:2px">645,000đ</div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-full" style="font-size:12px;padding:8px">Gửi đề nghị phản hồi PTI</button>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">PTI phản hồi trong 1 ngày làm việc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Xem lại đề xuất</button>
+      <div class="wf-hint">Các điều chỉnh trên sẽ được phản ánh trong hợp đồng ở bước tiếp theo</div>
+      <button class="btn btn-primary" onclick="goStep(3)">
+        Xác nhận & Tiến hành ký →
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 3: E-SIGNATURE ══════════ -->
+  <div class="step-panel" id="step3">
+    <div class="sign-layout">
+      <!-- Doc viewer -->
+      <div>
+        <div class="doc-viewer">
+          <div class="doc-toolbar">
+            <span style="font-size:12px;font-weight:500">Hợp đồng BHG-2026-0042 (Dự thảo)</span>
+            <button class="doc-toolbar-btn">↓ Tải xuống</button>
+            <button class="doc-toolbar-btn">🖨 In</button>
+            <div class="doc-page-info">Trang 1 / 8</div>
+          </div>
+          <div class="doc-content">
+            <h3>HỢP ĐỒNG BẢO HIỂM SỨC KHỎE NHÓM</h3>
+            <p style="color:var(--text3);font-size:11px">Số hợp đồng: BHG-2026-0042 · Ngày dự thảo: 05/07/2025</p>
+
+            <h3>Điều 1. Các bên tham gia hợp đồng</h3>
+            <p><strong style="color:var(--text1)">Bên bảo hiểm:</strong> Tổng Công ty Cổ phần Bảo hiểm Bưu điện (PTI), địa chỉ tại Tòa nhà PTI, 54 Trần Nhân Tông, Hà Nội.</p>
+            <p><strong style="color:var(--text1)">Bên mua bảo hiểm:</strong> Công ty TNHH ABC, Mã số thuế: 0123456789, địa chỉ tại 123 Nguyễn Huệ, Q.1, TP. Hồ Chí Minh.</p>
+
+            <h3>Điều 2. Đối tượng và phạm vi bảo hiểm</h3>
+            <p>Hợp đồng này bảo hiểm cho <strong style="color:var(--teal)">487 thành viên</strong> (có thể điều chỉnh trong năm theo endorsement) là nhân viên và người thân được liệt kê trong Phụ lục I đính kèm.</p>
+
+            <div class="doc-highlight">
+              <strong style="color:var(--amber)">Điều khoản mới năm 2026:</strong> Hạn mức nội trú Gói B tăng từ 300,000,000đ lên <strong>350,000,000đ</strong>; Hạn mức ngoại trú Gói A tăng từ 12,000,000đ lên <strong>15,000,000đ</strong>; Thai sản Gói B tăng lên <strong>45,000,000đ</strong>.
+            </div>
+
+            <h3>Điều 3. Thời hạn hợp đồng và phí bảo hiểm</h3>
+            <table>
+              <thead><tr><th>Hạng mục</th><th>Giá trị</th></tr></thead>
+              <tbody>
+                <tr><td>Thời hạn</td><td>01/01/2026 – 31/12/2026 (12 tháng)</td></tr>
+                <tr><td>Phí bảo hiểm năm 2026</td><td style="color:var(--teal);font-family:var(--mono)">1,985,480,000 đồng</td></tr>
+                <tr><td>Phương thức thanh toán</td><td>Chuyển khoản ngân hàng 1 lần</td></tr>
+                <tr><td>Hạn thanh toán</td><td>Trước 15/11/2025</td></tr>
+                <tr><td>Tài khoản PTI nhận phí</td><td style="font-family:var(--mono)">01201001008888 · VCB</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Điều 4. Quyền lợi bảo hiểm chính</h3>
+            <table>
+              <thead><tr><th>Quyền lợi</th><th>Gói A</th><th>Gói B</th><th>Gói C</th></tr></thead>
+              <tbody>
+                <tr><td>Nội trú / năm</td><td>200,000,000đ</td><td style="color:var(--teal)">350,000,000đ</td><td>500,000,000đ</td></tr>
+                <tr><td>Ngoại trú / năm</td><td style="color:var(--teal)">15,000,000đ</td><td>20,000,000đ</td><td>30,000,000đ</td></tr>
+                <tr><td>Thai sản</td><td>—</td><td style="color:var(--teal)">45,000,000đ</td><td>50,000,000đ</td></tr>
+                <tr><td>Nha khoa</td><td>5,000,000đ</td><td>8,000,000đ</td><td>10,000,000đ</td></tr>
+                <tr><td>Tai nạn 24/7</td><td>200,000,000đ</td><td>300,000,000đ</td><td>500,000,000đ</td></tr>
+                <tr><td>Đồng chi trả</td><td colspan="3">10% trên mỗi hồ sơ</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Điều 5. Điều khoản loại trừ</h3>
+            <p>Hợp đồng không bao gồm: Bệnh có sẵn (trong 12 tháng đầu), thẩm mỹ, điều trị nha khoa thẩm mỹ, điều trị không được bác sĩ chỉ định...</p>
+            <p style="color:var(--text3);font-size:11px">[Xem đầy đủ điều khoản loại trừ tại Phụ lục II — 24 khoản]</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sign panel -->
+      <div class="sign-panel-box">
+        <!-- Checklist -->
+        <div class="card-sm" style="margin-bottom:12px">
+          <div class="card-title">Xác nhận đã đọc</div>
+          <div class="sign-checklist">
+            <div class="sc-item" onclick="toggleCheck(this)">
+              <div class="sc-check done"></div>
+              <div class="sc-text">Điều 1–2: Các bên & Đối tượng BH</div>
+            </div>
+            <div class="sc-item" onclick="toggleCheck(this)">
+              <div class="sc-check done"></div>
+              <div class="sc-text">Điều 3: Phí & Thời hạn hợp đồng</div>
+            </div>
+            <div class="sc-item" onclick="toggleCheck(this)">
+              <div class="sc-check done"></div>
+              <div class="sc-text">Điều 4: Bảng quyền lợi chi tiết</div>
+            </div>
+            <div class="sc-item" onclick="toggleCheck(this)" id="check4">
+              <div class="sc-check"></div>
+              <div class="sc-text">Điều 5: Điều khoản loại trừ</div>
+            </div>
+            <div class="sc-item" onclick="toggleCheck(this)" id="check5">
+              <div class="sc-check"></div>
+              <div class="sc-text">Phụ lục I: Danh sách thành viên</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signature -->
+        <div class="card-sm" style="margin-bottom:12px">
+          <div class="card-title">Chữ ký điện tử</div>
+          <div class="sig-box" id="sig-box" onclick="activateSig()">
+            <div class="sig-placeholder" id="sig-placeholder">
+              <div style="font-size:28px;margin-bottom:8px">✍️</div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:4px">Ký tên tại đây</div>
+              <div class="sig-hint">Click để bắt đầu ký hoặc dùng chuột vẽ chữ ký</div>
+            </div>
+            <canvas id="sig-canvas" width="340" height="100" style="display:none;border-radius:8px"></canvas>
+            <div class="sig-clear" id="sig-clear" onclick="event.stopPropagation();clearSig()">Xoá và ký lại</div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:14px">hoặc</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">Ký bằng họ tên in</div>
+          <input class="form-input" id="typed-sig" placeholder="Trần Thị Hương" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text1);font-size:16px;font-family:Georgia,serif;font-style:italic;width:100%;outline:none" oninput="handleTypedSig(this.value)">
+          <div style="font-size:11px;color:var(--text3);margin-top:6px">Đại diện: Trần Thị Hương · Chức vụ: HR Manager</div>
+        </div>
+
+        <!-- OTP -->
+        <div class="card-sm" style="margin-bottom:12px" id="otp-section">
+          <div class="card-title">Xác thực OTP</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Mã OTP gửi đến <strong style="color:var(--text1)">0912 *** 678</strong> (SĐT đăng ký)</div>
+          <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-bottom:14px;font-size:12px" onclick="sendOTP()">Gửi mã OTP →</button>
+          <div id="otp-inputs" style="display:none">
+            <div class="otp-row">
+              <input class="otp-input" maxlength="1" id="otp0" oninput="otpNext(0)">
+              <input class="otp-input" maxlength="1" id="otp1" oninput="otpNext(1)">
+              <input class="otp-input" maxlength="1" id="otp2" oninput="otpNext(2)">
+              <div class="otp-sep">–</div>
+              <input class="otp-input" maxlength="1" id="otp3" oninput="otpNext(3)">
+              <input class="otp-input" maxlength="1" id="otp4" oninput="otpNext(4)">
+              <input class="otp-input" maxlength="1" id="otp5" oninput="otpVerify()">
+            </div>
+            <div style="font-size:11px;color:var(--text3)">Nhập <strong style="color:var(--teal)">123456</strong> để demo · Hết hạn sau 5:00</div>
+          </div>
+          <div class="otp-status ok" id="otp-ok">✓ OTP hợp lệ — chữ ký đã được xác thực</div>
+          <div class="otp-status err" id="otp-err">✗ OTP không đúng — vui lòng thử lại</div>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" id="sign-btn" disabled style="opacity:.4;cursor:not-allowed" onclick="submitSign()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Ký & Gửi hợp đồng cho PTI
+        </button>
+        <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.6">Chữ ký điện tử có giá trị pháp lý theo Luật Giao dịch Điện tử 2023</div>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Quay lại đàm phán</button>
+      <div class="wf-hint">Hoàn thành chữ ký và OTP để kích hoạt nút ký hợp đồng</div>
+      <div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ STEP 4: DONE ══════════ -->
+  <div class="step-panel" id="step4">
+    <div id="confetti-container" class="confetti"></div>
+
+    <div class="card" style="max-width:720px;margin:0 auto 20px">
+      <div class="success-hero">
+        <div class="success-rings">
+          <div class="success-ring" style="width:160px;height:160px;animation-delay:0s"></div>
+          <div class="success-ring" style="width:220px;height:220px;animation-delay:.6s"></div>
+          <div class="success-ring" style="width:290px;height:290px;animation-delay:1.2s"></div>
+        </div>
+        <div class="success-icon">✅</div>
+        <div class="success-title">Hợp đồng đã được ký thành công!</div>
+        <div class="success-sub">PTI đã nhận được chữ ký điện tử và đang xử lý hợp đồng.<br>Bạn sẽ nhận email xác nhận trong vòng 30 phút.</div>
+        <div class="confirm-id-label">Số hợp đồng năm 2026</div>
+        <div class="confirm-id">BHG-2026-0042</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+          <span class="tag t-green"><span class="dot" style="background:var(--green)"></span>Hợp lệ · Chờ PTI ký nháy</span>
+          <span class="tag t-teal">Hiệu lực 01/01/2026</span>
+        </div>
+      </div>
+
+      <!-- Summary row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px">
+        <div style="text-align:center;padding:14px;background:var(--card2);border-radius:10px">
+          <div class="sl">Thành viên</div>
+          <div style="font-size:20px;font-weight:600;font-family:var(--mono);color:var(--teal)">487</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--card2);border-radius:10px">
+          <div class="sl">Phí năm 2026</div>
+          <div style="font-size:16px;font-weight:600;font-family:var(--mono);color:var(--amber)">1.985 tỷ</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--card2);border-radius:10px">
+          <div class="sl">Tiết kiệm vs 2025</div>
+          <div style="font-size:18px;font-weight:600;font-family:var(--mono);color:var(--green)">14.5tr</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--card2);border-radius:10px">
+          <div class="sl">Hiệu lực</div>
+          <div style="font-size:16px;font-weight:600;color:var(--teal)">01/01/2026</div>
+        </div>
+      </div>
+
+      <div class="sl">Bước tiếp theo</div>
+      <div class="next-steps-grid">
+        <div class="ns-card">
+          <div class="ns-icon">📧</div>
+          <div><div class="ns-title">Email xác nhận</div><div class="ns-desc">Hợp đồng PDF sẽ gửi đến hr@congtyabc.vn trong 30 phút</div></div>
+        </div>
+        <div class="ns-card">
+          <div class="ns-icon">💳</div>
+          <div><div class="ns-title">Thanh toán phí</div><div class="ns-desc">Chuyển khoản 1,985,480,000đ đến tài khoản PTI trước 15/11/2025</div></div>
+        </div>
+        <div class="ns-card">
+          <div class="ns-icon">👥</div>
+          <div><div class="ns-title">Cập nhật thành viên</div><div class="ns-desc">Thêm nhân viên mới vào Phụ lục I trước 31/12/2025</div></div>
+        </div>
+        <div class="ns-card">
+          <div class="ns-icon">🎉</div>
+          <div><div class="ns-title">Thẻ BH số mới</div><div class="ns-desc">487 nhân viên nhận thẻ bảo hiểm số Gói 2026 qua email ngày 01/01</div></div>
+        </div>
+      </div>
+
+      <div class="download-row">
+        <button class="btn btn-primary">↓ Tải hợp đồng PDF</button>
+        <button class="btn btn-secondary">↓ Tải Phụ lục thành viên</button>
+        <button class="btn btn-secondary">↓ Lưu biên lai ký</button>
+      </div>
+    </div>
+
+    <!-- Payment instructions -->
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="1.5" stroke="var(--amber)" stroke-width="1.3"/><path d="M1 7h14" stroke="var(--amber)" stroke-width="1.3"/><rect x="3" y="9" width="3" height="2" rx="0.5" fill="var(--amber)"/></svg>
+        Hướng dẫn thanh toán phí bảo hiểm 2026
+        <span class="tag t-amber">Hạn 15/11/2025</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.9">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Tên tài khoản:</span><span class="mono" style="font-size:11px">TONG CONG TY CP BHBD PTI</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Số tài khoản:</span><span class="mono" style="color:var(--teal)">01201001008888</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Ngân hàng:</span><span>Vietcombank — CN Ba Đình</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Số tiền:</span><span class="mono" style="color:var(--amber);font-weight:600">1,985,480,000đ</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--text3)">Nội dung:</span><span class="mono" style="font-size:11px">PHI BH BHG-2026-0042 CTYABC</span></div>
+          </div>
+        </div>
+        <div style="background:var(--card2);border-radius:10px;padding:16px;text-align:center">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px">QR Code chuyển khoản</div>
+          <div style="width:100px;height:100px;background:white;border-radius:8px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:10px;color:#333">QR VietQR</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:8px">Scan bằng app ngân hàng<br>Tự động điền nội dung CK</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wizard-wrap -->
+
+<script>
+// ── STEP NAVIGATION ──
+let cur=1;
+const stepNames=['Xem đề xuất','Đàm phán','Ký hợp đồng','Hoàn tất'];
+function goStep(n){
+  document.getElementById('step'+cur).classList.remove('on');
+  for(let i=1;i<=4;i++){
+    const c=document.getElementById('sc'+i);
+    const l=document.getElementById('sn'+i);
+    c.className='step-circle '+(i<n?'done':i===n?'active':'future');
+    c.innerHTML=i<n?'':('<span>'+i+'</span>');
+    l.className='step-name '+(i<=n?'active':'future');
+    if(i<4){document.getElementById('sl'+i).className='step-line'+(i<n?' done':'');}
+  }
+  cur=n;
+  document.getElementById('step'+n).classList.add('on');
+  if(n===4)launchConfetti();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── STEP 2: PRICE CALC ──
+let base=1960000000,sibDelta=19600000,opDelta=5880000,dedDelta=0,copayDelta=0;
+function recalc(){
+  const total=base+sibDelta+opDelta-dedDelta-copayDelta;
+  document.getElementById('ps-final').textContent=total.toLocaleString('vi-VN')+'đ';
+  const diff=2000000000-total;
+  const el=document.getElementById('price-vs-2025');
+  if(diff>0){el.className='price-change down';el.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 9V3M3 6l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Giảm '+diff.toLocaleString('vi-VN')+'đ so với 2025';}
+  else{el.className='price-change up';el.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 3v6M3 6l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Tăng '+Math.abs(diff).toLocaleString('vi-VN')+'đ so với 2025';}
+}
+function updateSI(pkg,v){
+  const base_=pkg==='a'?200:300,base2_=pkg==='a'?200:350;
+  const delta=((parseInt(v)-base2_)/100)*base*0.04;
+  if(pkg==='a'){sibDelta=Math.max(0,delta);}
+  else{sibDelta=(parseInt(v)-350)*base/300*0.004+19600000;}
+  document.getElementById('si'+pkg+'-val').textContent=v+' tr';
+  document.getElementById('si'+pkg+'-display').textContent=parseInt(v)*1000000+'đ';
+  recalc();
+}
+function updateOP(v){
+  opDelta=Math.round((parseInt(v)-15)*2000000);
+  document.getElementById('op-val').textContent=v+' tr';
+  document.getElementById('op-display').textContent=parseInt(v)*1000000+'đ';
+  recalc();
+}
+function toggleSI(pkg,on){document.getElementById('si'+pkg+'-slider').style.display=on?'block':'none';if(!on){if(pkg==='a')sibDelta=0;recalc();}}
+function toggleOP(on){document.getElementById('op-slider').style.display=on?'block':'none';if(!on){opDelta=0;recalc();}}
+function selectDed(el,v){
+  document.querySelectorAll('.ded-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const rates={'0':0,'500000':0.04,'1000000':0.07,'2000000':0.11};
+  dedDelta=Math.round(base*rates[v]);
+  const r=document.getElementById('ps-ded');
+  if(v==='0'){r.style.display='none';}
+  else{r.style.display='flex';document.getElementById('ps-ded-label').textContent='Khấu trừ '+parseInt(v).toLocaleString('vi-VN')+'đ';document.getElementById('ps-ded-val').textContent='−'+dedDelta.toLocaleString('vi-VN')+'đ';}
+  recalc();
+}
+function selectCopay(el,v){
+  document.querySelectorAll('.copay-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const rates={'0':-0.12,'10':0,'20':0.08,'30':0.14};
+  copayDelta=v==='0'?Math.round(base*0.12)*-1:Math.round(base*(rates[v]||0));
+  const r=document.getElementById('ps-copay');
+  const warn=document.getElementById('copay0-warning');
+  if(v==='10'){r.style.display='none';warn.style.display='none';}
+  else if(v==='0'){r.style.display='flex';copayDelta=0;warn.style.display='block';document.getElementById('ps-copay-label').textContent='Co-pay 0% (Exco cần duyệt)';document.getElementById('ps-copay-val').textContent='+12% phí';}
+  else{r.style.display='flex';warn.style.display='none';document.getElementById('ps-copay-label').textContent='Co-pay '+v+'%';document.getElementById('ps-copay-val').textContent='−'+copayDelta.toLocaleString('vi-VN')+'đ';}
+  recalc();
+}
+
+// ── CHAT ──
+const autoReplies=['Cảm ơn câu hỏi của chị. Tôi sẽ xác nhận lại với bộ phận kỹ thuật và phản hồi trong 30 phút ạ.','Dạ, điều đó hoàn toàn có thể điều chỉnh được ạ! Tôi sẽ cập nhật vào bảng đề xuất ngay.','Câu hỏi rất hay ạ! Thông thường trường hợp này sẽ cần xem xét thêm hồ sơ — chị vui lòng gửi thông tin chi tiết nhé.'];
+let replyIdx=0;
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  const thread=document.getElementById('chat-thread');
+  const hrEl=document.createElement('div');
+  hrEl.className='chat-msg hr';
+  hrEl.innerHTML='<div class="chat-who">Trần Hương · HR Manager</div>'+msg;
+  thread.appendChild(hrEl);
+  inp.value='';
+  thread.scrollTop=thread.scrollHeight;
+  setTimeout(()=>{
+    const ptiEl=document.createElement('div');
+    ptiEl.className='chat-msg pti';
+    ptiEl.innerHTML='<div class="chat-who">Nguyễn Bích Phương · PTI</div>'+autoReplies[replyIdx%autoReplies.length];
+    thread.appendChild(ptiEl);
+    thread.scrollTop=thread.scrollHeight;
+    replyIdx++;
+  },1200);
+}
+
+// ── STEP 3: SIGNATURE ──
+let sigDone=false,otpDone=false;
+function checkSignReady(){if((sigDone||typedSigDone)&&otpDone){const b=document.getElementById('sign-btn');b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';}}
+let typedSigDone=false;
+function handleTypedSig(v){
+  typedSigDone=v.trim().length>2;
+  if(typedSigDone){document.getElementById('sig-box').style.borderColor='rgba(0,180,160,.5)';}
+  checkSignReady();
+}
+function toggleCheck(el){
+  const c=el.querySelector('.sc-check');
+  c.classList.toggle('done');
+}
+let isDrawing=false,lastX=0,lastY=0,ctx=null;
+function activateSig(){
+  const box=document.getElementById('sig-box');
+  const canvas=document.getElementById('sig-canvas');
+  const ph=document.getElementById('sig-placeholder');
+  const cl=document.getElementById('sig-clear');
+  if(!ctx){
+    canvas.style.display='block';ph.style.display='none';cl.style.display='block';
+    ctx=canvas.getContext('2d');
+    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--teal')||'#00b4a0';
+    ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';
+    canvas.addEventListener('mousedown',e=>{isDrawing=true;[lastX,lastY]=[e.offsetX,e.offsetY];});
+    canvas.addEventListener('mousemove',e=>{if(!isDrawing)return;ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();[lastX,lastY]=[e.offsetX,e.offsetY];sigDone=true;checkSignReady();});
+    canvas.addEventListener('mouseup',()=>isDrawing=false);
+    canvas.addEventListener('mouseleave',()=>isDrawing=false);
+  }
+}
+function clearSig(){if(ctx)ctx.clearRect(0,0,340,100);sigDone=false;}
+function sendOTP(){
+  document.getElementById('otp-inputs').style.display='flex';
+  document.getElementById('otp0').focus();
+}
+function otpNext(i){const next=document.getElementById('otp'+(i+1));if(next&&document.getElementById('otp'+i).value)next.focus();}
+function otpVerify(){
+  const code=['otp0','otp1','otp2','otp3','otp4','otp5'].map(id=>document.getElementById(id).value).join('');
+  const ok=document.getElementById('otp-ok');
+  const err=document.getElementById('otp-err');
+  if(code==='123456'){ok.style.display='block';err.style.display='none';otpDone=true;checkSignReady();}
+  else if(code.length===6){err.style.display='block';ok.style.display='none';}
+}
+function submitSign(){goStep(4);}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const colors=['#00b4a0','#f5a623','#3db88a','#7c6af7','#e05252'];
+  const container=document.getElementById('confetti-container');
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;top:${-10-Math.random()*20}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>0.5?'50%':'2px'}`;
+    container.appendChild(p);
+  }
+  setTimeout(()=>container.innerHTML='',4000);
+}
+
+// ── COUNTDOWN ──
+(function(){let d=180;setInterval(()=>{document.getElementById('countdown').textContent=d+' ngày';if(d>0)d--;},86400000);})();
+</script>
+</body>
+</html>

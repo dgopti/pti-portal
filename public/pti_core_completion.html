@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTI — Core: Settings, Mobile & Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#162233;--navy3:#1e3048;
+  --teal:#00b4a0;--teal2:#00967f;
+  --amber:#f5a623;--red:#e05252;--green:#3db88a;--purple:#7c6af7;
+  --text1:#f0f4f8;--text2:#8fa3ba;--text3:#4d6b85;
+  --border:rgba(255,255,255,.07);--card:#162233;--card2:#1a2a3d;
+  --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --r-md:10px;--r-lg:14px;
+}
+body{font-family:var(--sans);background:var(--navy);color:var(--text1);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ── TOP SWITCHER ── */
+.mode-bar{display:flex;gap:0;background:var(--navy2);border-bottom:1px solid var(--border);padding:0 28px;position:sticky;top:0;z-index:300;flex-wrap:wrap}
+.mode-tab{padding:14px 18px;font-size:13px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;font-weight:500;white-space:nowrap;transition:all .15s}
+.mode-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.mode-tab:hover:not(.on){color:var(--text2)}
+.screen{display:none;animation:fadeIn .2s ease}
+.screen.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SHARED ── */
+.wrap{max-width:1080px;margin:0 auto;padding:32px 28px}
+.page-title{font-size:21px;font-weight:600;letter-spacing:-.4px;margin-bottom:4px}
+.page-sub{font-size:12px;color:var(--text2);margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;margin-bottom:14px}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:16px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}
+.div{border:none;border-top:1px solid var(--border);margin:16px 0}
+.btn{border:none;border-radius:var(--r-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .15s;display:inline-flex;align-items:center;gap:7px;padding:9px 18px;white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--card2);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{color:var(--text1);border-color:rgba(255,255,255,.15)}
+.btn-danger{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.25)}
+.btn-danger:hover{background:rgba(224,82,82,.2)}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:8px}
+.btn-full{width:100%;justify-content:center}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+.t-green{background:rgba(61,184,138,.14);color:var(--green)}
+.t-amber{background:rgba(245,166,35,.14);color:var(--amber)}
+.t-teal{background:rgba(0,180,160,.14);color:var(--teal)}
+.t-red{background:rgba(224,82,82,.14);color:var(--red)}
+.t-purple{background:rgba(124,106,247,.14);color:var(--purple)}
+.t-gray{background:rgba(77,107,133,.14);color:var(--text3)}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.mono{font-family:var(--mono)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* Form */
+.fi{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 13px;color:var(--text1);font-size:13px;font-family:var(--sans);outline:none;transition:border-color .15s;width:100%}
+.fi:focus{border-color:rgba(0,180,160,.5);box-shadow:0 0 0 3px rgba(0,180,160,.07)}
+.fi::placeholder{color:var(--text3)}
+.fl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:0}
+
+/* Toggle */
+.tog{position:relative;width:38px;height:21px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-track{position:absolute;inset:0;background:var(--navy3);border-radius:21px;border:1px solid var(--border);cursor:pointer;transition:background .2s}
+.tog input:checked+.tog-track{background:var(--teal)}
+.tog-thumb{position:absolute;top:3px;left:3px;width:15px;height:15px;background:#fff;border-radius:50%;transition:transform .2s;pointer-events:none}
+.tog input:checked~.tog-thumb{transform:translateX(17px)}
+
+
+/* ════════════════════════
+   SCREEN A — SETTINGS
+════════════════════════ */
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:20px}
+.settings-nav{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:8px 0;height:fit-content;position:sticky;top:60px}
+.sn-group{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:10px 18px 4px}
+.sn-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;font-size:13px;color:var(--text2);border-left:2px solid transparent;transition:all .12s}
+.sn-item:hover{color:var(--text1);background:rgba(255,255,255,.03)}
+.sn-item.on{color:var(--teal);background:rgba(0,180,160,.07);border-left-color:var(--teal)}
+.sn-icon{width:15px;height:15px;flex-shrink:0}
+.sn-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+
+.sp{display:none;animation:fadeIn .18s ease}
+.sp.on{display:block}
+
+/* Profile */
+.profile-hero{display:flex;gap:20px;align-items:flex-start;padding:20px;background:var(--card2);border-radius:var(--r-lg);margin-bottom:18px}
+.profile-av-wrap{position:relative;flex-shrink:0}
+.profile-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;color:#fff}
+.av-edit{position:absolute;bottom:0;right:0;width:22px;height:22px;background:var(--navy2);border:2px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}
+
+/* Roles table */
+.roles-table{width:100%;border-collapse:collapse}
+.roles-table th{text-align:left;padding:9px 14px;font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+.roles-table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--text2);vertical-align:middle}
+.roles-table td:first-child{color:var(--text1)}
+.roles-table tr:last-child td{border:none}
+
+/* Permission matrix */
+.perm-grid{display:grid;grid-template-columns:180px repeat(4,1fr);gap:0}
+.perm-head{font-size:11px;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--border);text-align:center;color:var(--text2)}
+.perm-head:first-child{text-align:left}
+.perm-row-label{padding:10px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2)}
+.perm-cell{display:flex;align-items:center;justify-content:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.perm-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
+.perm-check.on{background:var(--teal);border-color:var(--teal)}
+.perm-check.on::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.perm-check.locked{background:rgba(255,255,255,.05);cursor:not-allowed}
+.perm-check.locked::after{content:'—';font-size:10px;color:var(--text3)}
+
+/* Notif row */
+.notif-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-row:last-child{border:none}
+.notif-info{flex:1}
+.notif-name{font-size:13px;font-weight:500}
+.notif-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.notif-channels{display:flex;gap:8px}
+.notif-ch{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
+
+/* 2FA */
+.tfa-method{background:var(--card2);border:2px solid var(--border);border-radius:var(--r-md);padding:16px;cursor:pointer;transition:all .15s;display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.tfa-method:hover{border-color:rgba(0,180,160,.3)}
+.tfa-method.selected{border-color:var(--teal);background:rgba(0,180,160,.07)}
+.tfa-icon{font-size:22px;flex-shrink:0}
+.tfa-name{font-size:13px;font-weight:500}
+.tfa-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.tfa-status{margin-left:auto;flex-shrink:0}
+
+/* Log table */
+.log-row{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.log-row:last-child{border:none}
+.log-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.log-info{flex:1}
+.log-action{font-size:12px;font-weight:500}
+.log-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.log-time{font-size:11px;color:var(--text3);font-family:var(--mono);flex-shrink:0}
+
+
+/* ════════════════════════
+   SCREEN B — MOBILE
+════════════════════════ */
+.mobile-demo{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.phone-frame{width:375px;flex-shrink:0;border:2px solid rgba(255,255,255,.12);border-radius:44px;padding:10px;background:var(--navy2);box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative}
+.phone-notch{width:100px;height:28px;background:var(--navy2);border-radius:0 0 18px 18px;margin:0 auto 8px;border:2px solid rgba(255,255,255,.08);border-top:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.phone-screen{background:var(--navy);border-radius:36px;overflow:hidden;min-height:680px;position:relative}
+
+/* Mobile UI inside phone */
+.m-topbar{background:var(--navy2);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.m-back{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex-shrink:0}
+.m-title{font-size:14px;font-weight:600;flex:1}
+.m-notif-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;position:relative}
+.m-notif-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid var(--navy2)}
+
+.m-content{padding:14px;overflow-y:auto;height:calc(680px - 54px - 62px)}
+.m-bottom-nav{background:var(--navy2);border-top:1px solid var(--border);display:flex;height:62px;position:absolute;bottom:0;left:0;right:0}
+.m-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500;transition:color .12s;border-top:2px solid transparent}
+.m-nav-item.on{color:var(--teal);border-top-color:var(--teal)}
+.m-nav-icon{font-size:18px;line-height:1}
+
+/* Mobile card */
+.m-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.m-card-title{font-size:12px;font-weight:600;margin-bottom:10px}
+.m-stat{background:var(--card2);border-radius:10px;padding:12px;text-align:center}
+.m-stat-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.m-stat-val{font-size:18px;font-weight:600;font-family:var(--mono)}
+.m-claim-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.m-claim-row:last-child{border:none}
+.m-claim-info{flex:1}
+.m-claim-name{font-size:12px;font-weight:500}
+.m-claim-type{font-size:10px;color:var(--text3)}
+.m-claim-amt{font-family:var(--mono);font-size:11px;font-weight:500}
+.m-status{font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px}
+.ms-processing{background:rgba(0,180,160,.15);color:var(--teal)}
+.ms-approved{background:rgba(61,184,138,.15);color:var(--green)}
+.ms-pending{background:rgba(245,166,35,.15);color:var(--amber)}
+
+.m-prog-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.m-prog-fill{height:100%;border-radius:2px}
+
+/* Screen switcher inside phone */
+.m-screen{display:none}
+.m-screen.on{display:block}
+
+/* Mobile FAB */
+.m-fab{position:absolute;bottom:72px;right:14px;width:44px;height:44px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(0,180,160,.35);cursor:pointer;z-index:10}
+
+/* Screen chooser */
+.screen-chooser{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.sc-btn{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--text2);transition:all .12s;font-family:var(--sans)}
+.sc-btn:hover,.sc-btn.on{background:rgba(0,180,160,.1);border-color:rgba(0,180,160,.4);color:var(--teal)}
+
+/* Breakpoint info */
+.bp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card2);border-radius:8px;margin-bottom:8px;font-size:12px}
+.bp-icon{font-size:16px;flex-shrink:0}
+.bp-info{flex:1}
+.bp-name{font-weight:500}
+.bp-width{font-family:var(--mono);font-size:11px;color:var(--teal)}
+.bp-desc{font-size:11px;color:var(--text3)}
+
+
+/* ════════════════════════
+   SCREEN C — ONBOARDING
+════════════════════════ */
+.ob-layout{display:grid;grid-template-columns:300px 1fr;gap:24px;min-height:calc(100vh - 56px)}
+.ob-sidebar{background:var(--navy2);border-right:1px solid var(--border);padding:32px 24px;display:flex;flex-direction:column}
+.ob-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.ob-logo-icon{width:36px;height:36px;background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}
+.ob-logo-text{font-size:16px;font-weight:600}
+
+.ob-steps-list{display:flex;flex-direction:column;gap:4px;flex:1}
+.ob-step{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-radius:10px;cursor:pointer;transition:background .12s}
+.ob-step:hover{background:rgba(255,255,255,.04)}
+.ob-step.on{background:rgba(0,180,160,.08)}
+.ob-step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px;transition:all .2s}
+.ob-step-num.done{background:var(--teal);color:#fff}
+.ob-step-num.done::after{content:'✓'}
+.ob-step-num.active{background:var(--teal);color:#fff;box-shadow:0 0 0 4px rgba(0,180,160,.18)}
+.ob-step-num.future{background:var(--navy3);color:var(--text3);border:1px solid var(--border)}
+.ob-step-text{}
+.ob-step-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.ob-step-title.active{color:var(--teal)}
+.ob-step-title.future{color:var(--text3)}
+.ob-step-sub{font-size:11px;color:var(--text3)}
+.ob-step-connector{width:1px;height:16px;background:var(--border);margin-left:13px;margin-top:2px;margin-bottom:2px}
+
+.ob-main{padding:40px 48px;overflow-y:auto}
+.ob-panel{display:none;animation:fadeIn .2s ease}
+.ob-panel.on{display:block}
+
+.ob-title{font-size:24px;font-weight:600;letter-spacing:-.5px;margin-bottom:6px}
+.ob-sub{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:28px}
+
+/* Welcome hero */
+.welcome-hero{text-align:center;padding:32px 20px 24px}
+.welcome-icon{font-size:64px;margin-bottom:16px}
+.welcome-title{font-size:26px;font-weight:600;letter-spacing:-.5px;margin-bottom:8px}
+.welcome-sub{font-size:14px;color:var(--text2);line-height:1.7;max-width:440px;margin:0 auto 24px}
+
+/* Feature cards */
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.feature-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.feature-icon{font-size:20px;flex-shrink:0}
+.feature-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.feature-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+/* HRIS connect */
+.hris-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.hris-card{background:var(--card2);border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;text-align:center}
+.hris-card:hover{border-color:rgba(0,180,160,.3)}
+.hris-card.selected{border-color:var(--teal);background:rgba(0,180,160,.07)}
+.hris-card.connected{border-color:var(--green);background:rgba(61,184,138,.07)}
+.hris-logo{font-size:28px;margin-bottom:8px}
+.hris-name{font-size:13px;font-weight:500}
+.hris-status{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* User invite */
+.invite-row{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+.invite-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.invite-info{flex:1}
+.invite-name{font-size:13px;font-weight:500}
+.invite-email{font-size:11px;color:var(--text3)}
+.invite-role{font-size:11px}
+
+/* Tour tooltip */
+.tour-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none}
+.tour-overlay.on{display:flex;align-items:center;justify-content:center}
+.tour-card{background:var(--navy2);border:1px solid rgba(0,180,160,.3);border-radius:16px;padding:28px;max-width:420px;width:90%;text-align:center;position:relative}
+.tour-step-indicator{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.tour-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .2s}
+.tour-dot.on{background:var(--teal)}
+.tour-icon{font-size:48px;margin-bottom:14px}
+.tour-title{font-size:18px;font-weight:600;margin-bottom:8px;letter-spacing:-.3px}
+.tour-desc{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:24px}
+.tour-footer{display:flex;align-items:center;justify-content:space-between}
+.tour-skip{font-size:12px;color:var(--text3);cursor:pointer;text-decoration:underline}
+.tour-skip:hover{color:var(--text2)}
+
+/* Progress bar */
+.ob-progress{background:rgba(255,255,255,.06);border-radius:4px;height:4px;overflow:hidden;margin-bottom:8px}
+.ob-progress-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .4s ease}
+.ob-progress-label{font-size:11px;color:var(--text3);margin-bottom:24px}
+
+/* Checklist ob */
+.ob-check-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.ob-check-row:last-child{border:none}
+.ob-check-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.ob-check-circle.done{background:var(--teal);border-color:var(--teal)}
+.ob-check-circle.done::after{content:'✓';font-size:11px;color:#fff;font-weight:700}
+.ob-check-text{flex:1}
+.ob-check-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.ob-check-sub{font-size:11px;color:var(--text3)}
+.ob-check-action{font-size:11px;color:var(--teal);cursor:pointer;flex-shrink:0;margin-top:2px}
+
+/* Completion screen */
+.ob-done{text-align:center;padding:20px 0}
+.ob-done-ring{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 20px;box-shadow:0 0 0 16px rgba(0,180,160,.1),0 0 0 32px rgba(0,180,160,.05)}
+
+/* Action bar */
+.ob-action-bar{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- MODE SWITCHER -->
+<div class="mode-bar">
+  <div class="mode-tab on"  onclick="sw('settings')">⚙️  Settings & Phân quyền</div>
+  <div class="mode-tab"     onclick="sw('mobile')">📱  Mobile Responsive</div>
+  <div class="mode-tab"     onclick="sw('onboarding')">🚀  Onboarding Flow</div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN A — SETTINGS
+══════════════════════════════ -->
+<div class="screen on" id="screen-settings">
+<div class="wrap">
+  <div class="page-title">Cài đặt & Quản trị</div>
+  <div class="page-sub">Tài khoản, phân quyền, bảo mật và thông báo</div>
+
+  <div class="settings-layout">
+    <!-- Sidebar nav -->
+    <nav class="settings-nav">
+      <div class="sn-group">Tài khoản</div>
+      <div class="sn-item on" onclick="showSP('profile')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Hồ sơ cá nhân
+      </div>
+      <div class="sn-item" onclick="showSP('company')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/><path d="M6 14V9h4v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 7h12" stroke="currentColor" stroke-width="1.3"/></svg>
+        Thông tin công ty
+      </div>
+      <div class="sn-group">Người dùng</div>
+      <div class="sn-item" onclick="showSP('users')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M12 9c1.7 0 3 1.3 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Quản lý người dùng
+        <span class="sn-badge">2</span>
+      </div>
+      <div class="sn-item" onclick="showSP('permissions')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 5.5h4M5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Phân quyền
+      </div>
+      <div class="sn-group">Bảo mật</div>
+      <div class="sn-item" onclick="showSP('security')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2L3 4.5V8c0 3 2 5 5 6 3-1 5-3 5-6V4.5L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Bảo mật & 2FA
+      </div>
+      <div class="sn-item" onclick="showSP('log')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Nhật ký hoạt động
+      </div>
+      <div class="sn-group">Hệ thống</div>
+      <div class="sn-item" onclick="showSP('notifications')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 015 5v3l1 2H2l1-2V7a5 5 0 015-5zM6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Thông báo
+      </div>
+      <div class="sn-item" onclick="showSP('integrations')">
+        <svg class="sn-icon" viewBox="0 0 16 16" fill="none"><circle cx="3" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="3" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h3l2-4M8 8h2l1 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Tích hợp & API
+      </div>
+    </nav>
+
+    <!-- Settings panels -->
+    <div>
+
+      <!-- PROFILE -->
+      <div class="sp on" id="sp-profile">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Hồ sơ cá nhân</div>
+        <div class="profile-hero">
+          <div class="profile-av-wrap">
+            <div class="profile-av">TH</div>
+            <div class="av-edit">✏️</div>
+          </div>
+          <div style="flex:1">
+            <div style="font-size:16px;font-weight:600">Trần Thị Hương</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">HR Manager · Công ty TNHH ABC</div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <span class="tag t-teal">Tài khoản chính</span>
+              <span class="tag t-green">Đã xác thực email</span>
+              <span class="tag t-purple">2FA đang bật</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm">Đổi ảnh đại diện</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Thông tin cơ bản</div>
+          <div class="frow"><div class="fg"><label class="fl">Họ và tên</label><input class="fi" value="Trần Thị Hương"></div><div class="fg"><label class="fl">Mã nhân viên</label><input class="fi" value="HR-001" style="color:var(--text3)" readonly></div></div>
+          <div class="frow"><div class="fg"><label class="fl">Email</label><input class="fi" type="email" value="huong.tt@congtyabc.vn"></div><div class="fg"><label class="fl">Số điện thoại</label><input class="fi" value="0912 345 678"></div></div>
+          <div class="frow"><div class="fg"><label class="fl">Chức vụ</label><input class="fi" value="HR Manager"></div><div class="fg"><label class="fl">Phòng ban</label><input class="fi" value="Nhân sự" readonly style="color:var(--text3)"></div></div>
+          <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-primary">Lưu thay đổi</button><button class="btn btn-secondary">Đặt lại</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Đổi mật khẩu</div>
+          <div class="fg"><label class="fl">Mật khẩu hiện tại</label><input class="fi" type="password" placeholder="••••••••"></div>
+          <div class="frow"><div class="fg"><label class="fl">Mật khẩu mới</label><input class="fi" type="password" placeholder="Tối thiểu 8 ký tự"></div><div class="fg"><label class="fl">Xác nhận mật khẩu mới</label><input class="fi" type="password" placeholder="Nhập lại"></div></div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số.</div>
+          <button class="btn btn-secondary">Đổi mật khẩu</button>
+        </div>
+      </div>
+
+      <!-- COMPANY -->
+      <div class="sp" id="sp-company">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Thông tin công ty</div>
+        <div class="card">
+          <div class="card-title">Thông tin cơ bản</div>
+          <div class="fg"><label class="fl">Tên công ty</label><input class="fi" value="Công ty TNHH ABC"></div>
+          <div class="frow"><div class="fg"><label class="fl">Mã số thuế</label><input class="fi" value="0123456789"></div><div class="fg"><label class="fl">Ngành nghề chính</label><input class="fi" value="Công nghệ thông tin"></div></div>
+          <div class="fg"><label class="fl">Địa chỉ</label><input class="fi" value="123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"></div>
+          <div class="frow"><div class="fg"><label class="fl">Website</label><input class="fi" value="https://congtyabc.vn"></div><div class="fg"><label class="fl">Email liên hệ PTI</label><input class="fi" value="hr@congtyabc.vn"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Hợp đồng hiện tại</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <div class="card-sm" style="text-align:center"><div class="sl">Mã HĐ</div><div class="mono" style="font-size:14px;font-weight:600;color:var(--teal)">BHG-2025-0042</div></div>
+            <div class="card-sm" style="text-align:center"><div class="sl">Thành viên</div><div style="font-size:20px;font-weight:600;font-family:var(--mono)">487</div></div>
+            <div class="card-sm" style="text-align:center"><div class="sl">Hiệu lực đến</div><div style="font-size:14px;font-weight:600;color:var(--amber)">31/12/2025</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="sp" id="sp-users">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+          <div class="card-title" style="font-size:16px;margin:0">Quản lý người dùng HR</div>
+          <button class="btn btn-primary btn-sm">+ Mời người dùng mới</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <table class="roles-table">
+            <thead><tr><th>Người dùng</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px"><div class="av" style="background:linear-gradient(135deg,var(--teal),var(--teal2))">TH</div><div><div style="font-weight:500;color:var(--text1)">Trần Thị Hương</div><div style="font-size:10px;color:var(--text3)">Tài khoản chính</div></div></div></td>
+                <td>huong.tt@abc.vn</td>
+                <td><span class="tag t-teal">HR Admin</span></td>
+                <td><span class="tag t-green">Đang hoạt động</span></td>
+                <td class="mono" style="font-size:11px">Hôm nay 09:14</td>
+                <td><button class="btn btn-secondary btn-sm" disabled style="opacity:.4">Chính</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px"><div class="av" style="background:#534AB7">NL</div><div><div style="font-weight:500;color:var(--text1)">Nguyễn Thị Lan</div><div style="font-size:10px;color:var(--text3)">HR Staff</div></div></div></td>
+                <td>lan.nt@abc.vn</td>
+                <td><span class="tag t-purple">HR Viewer</span></td>
+                <td><span class="tag t-green">Đang hoạt động</span></td>
+                <td class="mono" style="font-size:11px">Hôm qua 16:30</td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm">Sửa vai trò</button><button class="btn btn-danger btn-sm">Thu hồi</button></div></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px"><div class="av" style="background:#3B6D11">PK</div><div><div style="font-weight:500;color:var(--text1)">Phạm Văn Khoa</div><div style="font-size:10px;color:var(--amber)">Chưa chấp nhận</div></div></div></td>
+                <td>khoa.pv@abc.vn</td>
+                <td><span class="tag t-amber">HR Viewer</span></td>
+                <td><span class="tag t-amber">Chờ xác nhận</span></td>
+                <td class="mono" style="font-size:11px;color:var(--text3)">Chưa đăng nhập</td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm">Gửi lại</button><button class="btn btn-danger btn-sm">Huỷ</button></div></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px"><div class="av" style="background:#D85A30">BD</div><div><div style="font-weight:500;color:var(--text1)">Bùi Thành Đạt</div><div style="font-size:10px;color:var(--amber)">Chưa chấp nhận</div></div></div></td>
+                <td>dat.bt@abc.vn</td>
+                <td><span class="tag t-amber">HR Claim Only</span></td>
+                <td><span class="tag t-amber">Chờ xác nhận</span></td>
+                <td class="mono" style="font-size:11px;color:var(--text3)">Chưa đăng nhập</td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm">Gửi lại</button><button class="btn btn-danger btn-sm">Huỷ</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">Mời người dùng mới</div>
+          <div class="frow">
+            <div class="fg"><label class="fl">Email</label><input class="fi" placeholder="email@congtyabc.vn"></div>
+            <div class="fg"><label class="fl">Vai trò</label>
+              <select class="fi" style="-webkit-appearance:none;cursor:pointer">
+                <option>HR Admin — Toàn quyền</option>
+                <option>HR Viewer — Chỉ xem</option>
+                <option>HR Claim Only — Chỉ quản lý bồi thường</option>
+                <option>HR Finance — Xem phí & thanh toán</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm">Gửi lời mời</button>
+        </div>
+      </div>
+
+      <!-- PERMISSIONS -->
+      <div class="sp" id="sp-permissions">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Ma trận phân quyền</div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 22px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <div style="font-size:13px;font-weight:600;flex:1">Quyền truy cập theo vai trò</div>
+            <span class="tag t-teal">Click ô để thay đổi</span>
+          </div>
+          <div style="padding:14px 22px 8px;display:grid;grid-template-columns:180px repeat(4,1fr);gap:0">
+            <div class="perm-head" style="text-align:left">Tính năng</div>
+            <div class="perm-head">HR Admin</div>
+            <div class="perm-head">HR Viewer</div>
+            <div class="perm-head">Claim Only</div>
+            <div class="perm-head">Finance</div>
+          </div>
+          <div id="perm-matrix" style="padding:0 22px 16px">
+            <!-- Rows injected by JS -->
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--text3)">
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:14px;border-radius:4px;background:var(--teal)"></div>Có quyền</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--border)"></div>Không có</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--text3)">—</div>N/A (bị khoá)</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-primary">Lưu phân quyền</button>
+          <button class="btn btn-secondary">Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="sp" id="sp-security">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Bảo mật & Xác thực hai lớp</div>
+        <div class="card">
+          <div class="card-title">Xác thực hai yếu tố (2FA)</div>
+          <div style="background:rgba(61,184,138,.08);border:1px solid rgba(61,184,160,.25);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:12px;display:flex;gap:10px;align-items:center">
+            <span style="font-size:18px">🔒</span>
+            <div>2FA <strong style="color:var(--green)">đang bật</strong> — Tài khoản của bạn được bảo vệ tốt. Phương thức hiện tại: SMS OTP.</div>
+          </div>
+          <div class="tfa-method selected" onclick="selectTFA(this)"><div class="tfa-icon">📱</div><div><div class="tfa-name">SMS OTP</div><div class="tfa-desc">Gửi mã 6 số qua tin nhắn đến 0912 *** 678</div></div><div class="tfa-status"><span class="tag t-green">Đang dùng</span></div></div>
+          <div class="tfa-method" onclick="selectTFA(this)"><div class="tfa-icon">🔑</div><div><div class="tfa-name">Ứng dụng Authenticator</div><div class="tfa-desc">Google Authenticator, Microsoft Authenticator</div></div><div class="tfa-status"><button class="btn btn-secondary btn-sm">Thiết lập</button></div></div>
+          <div class="tfa-method" onclick="selectTFA(this)"><div class="tfa-icon">📧</div><div><div class="tfa-name">Email OTP</div><div class="tfa-desc">Gửi mã đến huong.tt@congtyabc.vn</div></div><div class="tfa-status"><button class="btn btn-secondary btn-sm">Kích hoạt</button></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Thiết bị tin cậy</div>
+          <div class="log-row"><div class="log-icon">💻</div><div class="log-info"><div class="log-action">MacBook Pro — Chrome 126</div><div class="log-meta">TP. Hồ Chí Minh · Đăng nhập hôm nay 09:14</div></div><span class="tag t-green">Thiết bị này</span></div>
+          <div class="log-row"><div class="log-icon">📱</div><div class="log-info"><div class="log-action">iPhone 15 — Safari</div><div class="log-meta">TP. Hồ Chí Minh · Đăng nhập hôm qua 18:32</div></div><button class="btn btn-danger btn-sm">Thu hồi</button></div>
+          <div class="log-row"><div class="log-icon">💻</div><div class="log-info"><div class="log-action">Windows PC — Edge 125</div><div class="log-meta">Hà Nội · Đăng nhập 3 ngày trước</div></div><button class="btn btn-danger btn-sm">Thu hồi</button></div>
+          <div style="margin-top:10px"><button class="btn btn-danger btn-sm">Thu hồi tất cả thiết bị khác</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Phiên đăng nhập & Timeout</div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">Tự động đăng xuất</div><div class="notif-desc">Đăng xuất sau thời gian không hoạt động</div></div>
+            <select class="fi" style="width:auto;min-width:160px;-webkit-appearance:none;cursor:pointer">
+              <option>30 phút</option><option selected>1 giờ</option><option>4 giờ</option><option>8 giờ</option>
+            </select>
+          </div>
+          <div class="notif-row" style="padding-bottom:0;border:none"><div class="notif-info"><div class="notif-name">Yêu cầu 2FA mỗi lần đăng nhập</div><div class="notif-desc">Bảo mật cao hơn nhưng bất tiện hơn</div></div><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label></div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="sp" id="sp-log">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Nhật ký hoạt động</div>
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:18px">
+            <input class="fi" style="flex:1" placeholder="🔍  Tìm kiếm hành động...">
+            <select class="fi" style="width:auto;-webkit-appearance:none;cursor:pointer"><option>Tất cả</option><option>Đăng nhập</option><option>Thành viên</option><option>Bồi thường</option><option>Tải xuống</option></select>
+            <input class="fi" type="date" style="width:auto">
+          </div>
+          <div class="log-row"><div class="log-icon">🔐</div><div class="log-info"><div class="log-action">Đăng nhập thành công</div><div class="log-meta">MacBook Pro · Chrome 126 · IP: 203.162.xx.xx</div></div><div class="log-time">Hôm nay 09:14</div></div>
+          <div class="log-row"><div class="log-icon">👤</div><div class="log-info"><div class="log-action">Thêm thành viên: Ngô Thị Anh (NV-1501)</div><div class="log-meta">Gói A · Hiệu lực 01/06/2025</div></div><div class="log-time">Hôm nay 09:02</div></div>
+          <div class="log-row"><div class="log-icon">📋</div><div class="log-info"><div class="log-action">Nộp hồ sơ bồi thường #BT-240601</div><div class="log-meta">Nguyễn Văn Minh · 8,400,000đ · Nội trú</div></div><div class="log-time">02/06 14:22</div></div>
+          <div class="log-row"><div class="log-icon">📊</div><div class="log-info"><div class="log-action">Xuất báo cáo Analytics PDF</div><div class="log-meta">Báo cáo loss ratio T5/2025</div></div><div class="log-time">02/06 11:15</div></div>
+          <div class="log-row"><div class="log-icon">✏️</div><div class="log-info"><div class="log-action">Chỉnh sửa hồ sơ: Phạm Đức Hùng (NV-1156)</div><div class="log-meta">Nâng gói A → B, thêm Thai sản</div></div><div class="log-time">15/04 09:30</div></div>
+          <div class="log-row"><div class="log-icon">🗑️</div><div class="log-info"><div class="log-action">Xoá thành viên: Lê Quốc Khoa (NV-0318)</div><div class="log-meta">Lý do: Nghỉ việc 01/04/2025</div></div><div class="log-time">01/04 08:45</div></div>
+          <div class="log-row"><div class="log-icon">📄</div><div class="log-info"><div class="log-action">Upload Excel 35 thành viên mới</div><div class="log-meta">33 thành công · 2 lỗi</div></div><div class="log-time">01/03 10:20</div></div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="sp" id="sp-notifications">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Cài đặt thông báo</div>
+        <div class="card">
+          <div class="card-title">Bồi thường</div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">Hồ sơ mới được nộp</div><div class="notif-desc">Khi nhân viên nộp claim qua app</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox"><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">Cập nhật trạng thái claim</div><div class="notif-desc">Khi PTI phê duyệt hoặc yêu cầu tài liệu</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+          <div class="notif-row" style="border:none;padding-bottom:0"><div class="notif-info"><div class="notif-name">Cảnh báo claim quá 48h</div><div class="notif-desc">Nhắc khi hồ sơ sắp hết hạn SLA</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Thành viên & Hợp đồng</div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">Hợp đồng sắp hết hạn</div><div class="notif-desc">Nhắc trước 30, 60, 90 ngày</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox"><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">Nhân viên nghỉ việc chưa xử lý</div><div class="notif-desc">Nhắc xoá khỏi hợp đồng</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox"><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+          <div class="notif-row" style="border:none;padding-bottom:0"><div class="notif-info"><div class="notif-name">Phí bảo hiểm đến hạn thanh toán</div><div class="notif-desc">Nhắc trước 7, 15 ngày</div></div><div class="notif-channels"><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Email</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>Portal</div><div class="notif-ch"><label class="tog"><input type="checkbox" checked><div class="tog-track"></div><div class="tog-thumb"></div></label>SMS</div></div></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn btn-primary">Lưu cài đặt</button><button class="btn btn-secondary">Tắt tất cả</button></div>
+      </div>
+
+      <!-- INTEGRATIONS -->
+      <div class="sp" id="sp-integrations">
+        <div class="card-title" style="font-size:16px;margin-bottom:18px">Tích hợp & API</div>
+        <div class="card">
+          <div class="card-title">API Key — Tích hợp HRIS</div>
+          <div style="background:var(--card2);border-radius:10px;padding:14px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+            <div class="mono" style="font-size:12px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis">pti_live_sk_ABCdef123456789_xyzXYZ</div>
+            <button class="btn btn-secondary btn-sm">Sao chép</button>
+            <button class="btn btn-danger btn-sm">Tạo lại</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:18px">API key này cho phép hệ thống HRIS tự động đồng bộ danh sách nhân viên với PTI. Không chia sẻ key này.</div>
+          <div class="card-title">Webhook URL</div>
+          <div class="fg"><label class="fl">Nhận sự kiện claim, thành viên về endpoint của bạn</label><input class="fi" placeholder="https://your-system.vn/webhook/pti"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="tag t-teal" style="cursor:pointer">claim.approved</span>
+            <span class="tag t-teal" style="cursor:pointer">claim.rejected</span>
+            <span class="tag t-amber" style="cursor:pointer">member.added</span>
+            <span class="tag t-amber" style="cursor:pointer">member.removed</span>
+            <span class="tag t-gray" style="cursor:pointer;opacity:.5">contract.renewed</span>
+          </div>
+          <button class="btn btn-secondary btn-sm">Lưu webhook</button>
+        </div>
+      </div>
+
+    </div><!-- /settings panels -->
+  </div><!-- /settings layout -->
+</div><!-- /wrap -->
+</div><!-- /screen-settings -->
+
+
+<!-- ══════════════════════════════
+     SCREEN B — MOBILE RESPONSIVE
+══════════════════════════════ -->
+<div class="screen" id="screen-mobile">
+<div class="wrap">
+  <div class="page-title">Mobile Responsive</div>
+  <div class="page-sub">Thiết kế cho màn hình 375px — HR check claim trên điện thoại</div>
+
+  <div class="mobile-demo">
+    <!-- Phone frame -->
+    <div>
+      <div class="screen-chooser">
+        <div class="sc-btn on"  onclick="showMobile('dashboard',this)">Dashboard</div>
+        <div class="sc-btn"     onclick="showMobile('claims',this)">Bồi thường</div>
+        <div class="sc-btn"     onclick="showMobile('members',this)">Thành viên</div>
+        <div class="sc-btn"     onclick="showMobile('detail',this)">Chi tiết claim</div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-notch">
+          <div style="width:40px;height:6px;background:rgba(255,255,255,.1);border-radius:3px"></div>
+          <div style="width:8px;height:8px;background:rgba(255,255,255,.1);border-radius:50%"></div>
+        </div>
+        <div class="phone-screen">
+
+          <!-- Dashboard -->
+          <div class="m-screen on" id="m-dashboard">
+            <div class="m-topbar">
+              <div style="flex:1"><div style="font-size:11px;color:var(--text3)">Xin chào,</div><div class="m-title" style="font-size:15px">Trần Hương 👋</div></div>
+              <div class="m-notif-btn">🔔<div class="m-notif-dot"></div></div>
+            </div>
+            <div class="m-content">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                <div class="m-stat" style="border-top:2px solid var(--teal)"><div class="m-stat-label">Thành viên</div><div class="m-stat-val" style="color:var(--teal)">487</div></div>
+                <div class="m-stat" style="border-top:2px solid var(--amber)"><div class="m-stat-label">Đang xử lý</div><div class="m-stat-val" style="color:var(--amber)">18</div></div>
+                <div class="m-stat" style="border-top:2px solid var(--green)"><div class="m-stat-label">Loss ratio</div><div class="m-stat-val" style="color:var(--green)">63%</div></div>
+                <div class="m-stat" style="border-top:2px solid var(--red)"><div class="m-stat-label">Quá 48h</div><div class="m-stat-val" style="color:var(--red)">3</div></div>
+              </div>
+              <div class="m-card">
+                <div class="m-card-title">Claim gần nhất</div>
+                <div class="m-claim-row"><div class="av" style="background:#534AB7;width:26px;height:26px;font-size:9px">PH</div><div class="m-claim-info"><div class="m-claim-name">Phạm Đức Hùng</div><div class="m-claim-type">Tai nạn · BV Chỉnh hình</div></div><div><div class="m-claim-amt" style="color:var(--amber)">23.5tr</div><div class="m-status ms-processing">Xử lý</div></div></div>
+                <div class="m-claim-row"><div class="av" style="background:#00967f;width:26px;height:26px;font-size:9px">MN</div><div class="m-claim-info"><div class="m-claim-name">Nguyễn Văn Minh</div><div class="m-claim-type">Nội trú · BV Bạch Mai</div></div><div><div class="m-claim-amt" style="color:var(--green)">8.4tr</div><div class="m-status ms-approved">Duyệt</div></div></div>
+                <div class="m-claim-row"><div class="av" style="background:#D85A30;width:26px;height:26px;font-size:9px">TL</div><div class="m-claim-info"><div class="m-claim-name">Trần Thị Lan</div><div class="m-claim-type">Thai sản · BV Từ Dũ</div></div><div><div class="m-claim-amt" style="color:var(--amber)">15tr</div><div class="m-status ms-pending">Chờ HĐ</div></div></div>
+              </div>
+              <div class="m-card">
+                <div class="m-card-title">Sử dụng quyền lợi</div>
+                <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="color:var(--text2)">Nội trú</span><span class="mono" style="color:var(--teal)">71%</span></div><div class="m-prog-bar"><div class="m-prog-fill" style="width:71%;background:var(--teal)"></div></div></div>
+                <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="color:var(--text2)">Ngoại trú</span><span class="mono" style="color:var(--amber)">58%</span></div><div class="m-prog-bar"><div class="m-prog-fill" style="width:58%;background:var(--amber)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px"><span style="color:var(--text2)">Nha khoa</span><span class="mono" style="color:var(--green)">42%</span></div><div class="m-prog-bar"><div class="m-prog-fill" style="width:42%;background:var(--green)"></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Claims mobile -->
+          <div class="m-screen" id="m-claims">
+            <div class="m-topbar"><div class="m-title">Bồi thường</div><button class="btn btn-primary btn-sm" style="font-size:11px;padding:5px 10px">+ Nộp mới</button></div>
+            <div class="m-content">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">
+                <div class="m-stat"><div class="m-stat-label">Đã duyệt</div><div class="m-stat-val" style="font-size:16px;color:var(--green)">119</div></div>
+                <div class="m-stat"><div class="m-stat-label">Đang xử lý</div><div class="m-stat-val" style="font-size:16px;color:var(--amber)">18</div></div>
+                <div class="m-stat"><div class="m-stat-label">Chờ HĐ</div><div class="m-stat-val" style="font-size:16px;color:var(--red)">4</div></div>
+              </div>
+              <div style="background:var(--card2);border-radius:10px;padding:8px;margin-bottom:12px;display:flex;gap:6px">
+                <input style="flex:1;background:transparent;border:none;color:var(--text1);font-size:12px;outline:none" placeholder="🔍 Tìm hồ sơ...">
+              </div>
+              <div class="m-card" style="padding:12px">
+                <div class="m-claim-row" style="cursor:pointer" onclick="showMobile('detail',null)"><div style="width:36px;height:36px;border-radius:10px;background:rgba(245,166,35,.15);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">⚡</div><div class="m-claim-info" style="margin-left:4px"><div class="m-claim-name">Phạm Đức Hùng</div><div class="m-claim-type">#BT-240595 · 38/48h</div></div><div style="text-align:right"><div class="m-claim-amt" style="color:var(--amber)">23.5tr</div><div class="m-status ms-processing">Xử lý</div></div></div>
+                <div class="m-claim-row" style="cursor:pointer"><div style="width:36px;height:36px;border-radius:10px;background:rgba(224,82,82,.15);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">⚠️</div><div class="m-claim-info" style="margin-left:4px"><div class="m-claim-name">Trần Thị Lan</div><div class="m-claim-type">#BT-240591 · Quá hạn</div></div><div style="text-align:right"><div class="m-claim-amt" style="color:var(--red)">15tr</div><div class="m-status ms-pending">Chờ HĐ</div></div></div>
+                <div class="m-claim-row" style="cursor:pointer"><div style="width:36px;height:36px;border-radius:10px;background:rgba(61,184,138,.15);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">✅</div><div class="m-claim-info" style="margin-left:4px"><div class="m-claim-name">Nguyễn Văn Minh</div><div class="m-claim-type">#BT-240601 · 22h</div></div><div style="text-align:right"><div class="m-claim-amt" style="color:var(--green)">8.4tr</div><div class="m-status ms-approved">Duyệt</div></div></div>
+              </div>
+            </div>
+            <div class="m-fab" onclick="showMobile('dashboard',null)">+</div>
+          </div>
+
+          <!-- Members mobile -->
+          <div class="m-screen" id="m-members">
+            <div class="m-topbar"><div class="m-title">Thành viên</div><button class="btn btn-primary btn-sm" style="font-size:11px;padding:5px 10px">+</button></div>
+            <div class="m-content">
+              <div style="background:var(--card2);border-radius:10px;padding:8px;margin-bottom:12px"><input style="flex:1;background:transparent;border:none;color:var(--text1);font-size:12px;outline:none;width:100%" placeholder="🔍 Tìm thành viên..."></div>
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px">
+                <div style="background:rgba(0,180,160,.15);color:var(--teal);padding:5px 12px;border-radius:20px;font-size:11px;white-space:nowrap;cursor:pointer">Tất cả (487)</div>
+                <div style="background:var(--card2);color:var(--text2);padding:5px 12px;border-radius:20px;font-size:11px;white-space:nowrap;cursor:pointer">Kỹ thuật</div>
+                <div style="background:var(--card2);color:var(--text2);padding:5px 12px;border-radius:20px;font-size:11px;white-space:nowrap;cursor:pointer">Kinh doanh</div>
+                <div style="background:var(--card2);color:var(--text2);padding:5px 12px;border-radius:20px;font-size:11px;white-space:nowrap;cursor:pointer">Khác</div>
+              </div>
+              <div class="m-card" style="padding:10px">
+                <div class="m-claim-row" style="cursor:pointer"><div class="av" style="background:#534AB7;width:34px;height:34px;font-size:11px">PH</div><div class="m-claim-info"><div class="m-claim-name">Phạm Đức Hùng</div><div class="m-claim-type">Kinh doanh · Gói B · NV-1156</div></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div class="m-claim-row" style="cursor:pointer"><div class="av" style="background:#00967f;width:34px;height:34px;font-size:11px">MN</div><div class="m-claim-info"><div class="m-claim-name">Nguyễn Văn Minh</div><div class="m-claim-type">Kỹ thuật · Gói A · NV-1042</div></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div class="m-claim-row" style="cursor:pointer;border:none"><div class="av" style="background:#D85A30;width:34px;height:34px;font-size:11px">TL</div><div class="m-claim-info"><div class="m-claim-name">Trần Thị Lan</div><div class="m-claim-type">Hành chính · Gói A · NV-0723</div></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="color:var(--text3)"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Claim detail mobile -->
+          <div class="m-screen" id="m-detail">
+            <div class="m-topbar">
+              <div class="m-back" onclick="showMobile('claims',null)">←</div>
+              <div class="m-title">Chi tiết hồ sơ</div>
+            </div>
+            <div class="m-content">
+              <div class="m-card">
+                <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:4px">#BT-240595</div>
+                <div style="font-size:15px;font-weight:600;margin-bottom:4px">Phạm Đức Hùng</div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Tai nạn · BV Chỉnh hình SG · Gãy tay trái</div>
+                <span class="m-status ms-processing" style="font-size:11px;padding:4px 10px">Đang xử lý — 38/48h</span>
+              </div>
+              <div class="m-card">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">Yêu cầu</span><span class="mono" style="font-size:13px;font-weight:600;color:var(--amber)">23,500,000đ</span></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">Dự kiến BT</span><span class="mono" style="font-size:13px;font-weight:600;color:var(--green)">21,150,000đ</span></div>
+                <div class="m-prog-bar" style="height:6px;margin-bottom:4px"><div class="m-prog-fill" style="width:79%;background:var(--amber)"></div></div>
+                <div style="font-size:10px;color:var(--amber);text-align:right">38/48 giờ xử lý</div>
+              </div>
+              <div class="m-card">
+                <div class="m-card-title">Timeline</div>
+                <div style="font-size:11px;color:var(--text2);line-height:1.9">
+                  <div style="display:flex;gap:8px;margin-bottom:6px"><span style="color:var(--green)">✓</span><span>Nộp hồ sơ — 01/06 09:15</span></div>
+                  <div style="display:flex;gap:8px;margin-bottom:6px"><span style="color:var(--green)">✓</span><span>AI pre-screening — 09:18</span></div>
+                  <div style="display:flex;gap:8px;margin-bottom:6px"><span style="color:var(--green)">✓</span><span>Nhân viên PTI tiếp nhận</span></div>
+                  <div style="display:flex;gap:8px"><span style="color:var(--amber)">→</span><span>Đang xem xét cuối — dự kiến 17:00</span></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-secondary btn-full" style="font-size:12px;padding:10px">Nhắn PTI</button>
+                <button class="btn btn-primary btn-full" style="font-size:12px;padding:10px">Bổ sung HĐ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom nav -->
+          <div class="m-bottom-nav">
+            <div class="m-nav-item on" onclick="showMobile('dashboard',null);setMobileNav(this)">
+              <div class="m-nav-icon">🏠</div><div>Tổng quan</div>
+            </div>
+            <div class="m-nav-item" onclick="showMobile('claims',null);setMobileNav(this)">
+              <div class="m-nav-icon">📋</div><div>Bồi thường</div>
+            </div>
+            <div class="m-nav-item" onclick="showMobile('members',null);setMobileNav(this)">
+              <div class="m-nav-icon">👥</div><div>Thành viên</div>
+            </div>
+            <div class="m-nav-item" onclick="sw('analytics',null);setMobileNav(this)">
+              <div class="m-nav-icon">📊</div><div>Báo cáo</div>
+            </div>
+          </div>
+        </div><!-- /phone-screen -->
+      </div><!-- /phone-frame -->
+    </div>
+
+    <!-- Right: Breakpoints & guidelines -->
+    <div style="flex:1;min-width:280px">
+      <div class="card-title" style="font-size:16px;margin-bottom:16px">Breakpoints & Thiết kế</div>
+      <div class="bp-row"><div class="bp-icon">📱</div><div class="bp-info"><div class="bp-name">Mobile <span class="bp-width">375–428px</span></div><div class="bp-desc">Bottom nav · Single column · FAB button · Swipe gestures</div></div><span class="tag t-teal">Đang thiết kế</span></div>
+      <div class="bp-row"><div class="bp-icon">📟</div><div class="bp-info"><div class="bp-name">Tablet <span class="bp-width">768–1024px</span></div><div class="bp-desc">Side nav thu gọn · 2-column layout · Touch targets 44px</div></div><span class="tag t-amber">Tiếp theo</span></div>
+      <div class="bp-row"><div class="bp-icon">💻</div><div class="bp-info"><div class="bp-name">Desktop <span class="bp-width">1280px+</span></div><div class="bp-desc">Full sidebar · Multi-column · Hover states · Keyboard nav</div></div><span class="tag t-green">Hiện tại</span></div>
+
+      <div class="div"></div>
+      <div class="card-title" style="margin-bottom:12px">Nguyên tắc thiết kế mobile</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--card2);border-radius:10px;padding:12px;display:flex;gap:10px"><div style="font-size:18px">👆</div><div><div style="font-size:12px;font-weight:500;margin-bottom:2px">Touch target tối thiểu 44×44px</div><div style="font-size:11px;color:var(--text3)">Mọi nút bấm, link và toggle</div></div></div>
+        <div style="background:var(--card2);border-radius:10px;padding:12px;display:flex;gap:10px"><div style="font-size:18px">🔽</div><div><div style="font-size:12px;font-weight:500;margin-bottom:2px">Bottom navigation — 4 tab chính</div><div style="font-size:11px;color:var(--text3)">Tổng quan · Bồi thường · Thành viên · Báo cáo</div></div></div>
+        <div style="background:var(--card2);border-radius:10px;padding:12px;display:flex;gap:10px"><div style="font-size:18px">➕</div><div><div style="font-size:12px;font-weight:500;margin-bottom:2px">FAB (Floating Action Button)</div><div style="font-size:11px;color:var(--text3)">Nộp claim mới — hành động chính nhất</div></div></div>
+        <div style="background:var(--card2);border-radius:10px;padding:12px;display:flex;gap:10px"><div style="font-size:18px">📊</div><div><div style="font-size:12px;font-weight:500;margin-bottom:2px">Bảng → Card list trên mobile</div><div style="font-size:11px;color:var(--text3)">Thay table bằng card rows có thể scroll</div></div></div>
+        <div style="background:var(--card2);border-radius:10px;padding:12px;display:flex;gap:10px"><div style="font-size:18px">🔔</div><div><div style="font-size:12px;font-weight:500;margin-bottom:2px">Push notification real-time</div><div style="font-size:11px;color:var(--text3)">Claim update, SLA warning, renewal reminder</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════════
+     SCREEN C — ONBOARDING FLOW
+══════════════════════════════ -->
+<div class="screen" id="screen-onboarding">
+<div style="display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 52px)">
+
+  <!-- Sidebar -->
+  <div class="ob-sidebar">
+    <div class="ob-logo">
+      <div class="ob-logo-icon">PTI</div>
+      <div class="ob-logo-text">PTI Business</div>
+    </div>
+
+    <div class="ob-steps-list" id="ob-steps-list">
+      <div class="ob-step on" onclick="goOb(1)">
+        <div class="ob-step-num active" id="obs1">1</div>
+        <div class="ob-step-text"><div class="ob-step-title active" id="obt1">Chào mừng</div><div class="ob-step-sub">Tìm hiểu PTI Business</div></div>
+      </div>
+      <div class="ob-step-connector"></div>
+      <div class="ob-step" onclick="goOb(2)">
+        <div class="ob-step-num future" id="obs2">2</div>
+        <div class="ob-step-text"><div class="ob-step-title future" id="obt2">Thông tin công ty</div><div class="ob-step-sub">Xác nhận và cập nhật</div></div>
+      </div>
+      <div class="ob-step-connector"></div>
+      <div class="ob-step" onclick="goOb(3)">
+        <div class="ob-step-num future" id="obs3">3</div>
+        <div class="ob-step-text"><div class="ob-step-title future" id="obt3">Kết nối HRIS</div><div class="ob-step-sub">Đồng bộ nhân viên tự động</div></div>
+      </div>
+      <div class="ob-step-connector"></div>
+      <div class="ob-step" onclick="goOb(4)">
+        <div class="ob-step-num future" id="obs4">4</div>
+        <div class="ob-step-text"><div class="ob-step-title future" id="obt4">Mời cộng sự HR</div><div class="ob-step-sub">Phân quyền sub-users</div></div>
+      </div>
+      <div class="ob-step-connector"></div>
+      <div class="ob-step" onclick="goOb(5)">
+        <div class="ob-step-num future" id="obs5">5</div>
+        <div class="ob-step-text"><div class="ob-step-title future" id="obt5">Tour hướng dẫn</div><div class="ob-step-sub">Làm quen giao diện</div></div>
+      </div>
+      <div class="ob-step-connector"></div>
+      <div class="ob-step" onclick="goOb(6)">
+        <div class="ob-step-num future" id="obs6">6</div>
+        <div class="ob-step-text"><div class="ob-step-title future" id="obt6">Hoàn tất</div><div class="ob-step-sub">Sẵn sàng sử dụng</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:20px">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Tiến độ thiết lập</div>
+      <div class="ob-progress"><div class="ob-progress-fill" id="ob-prog" style="width:16%"></div></div>
+      <div style="font-size:11px;color:var(--text3)" id="ob-prog-label">Bước 1/6 — 16%</div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="ob-main">
+
+    <!-- Step 1: Welcome -->
+    <div class="ob-panel on" id="ob-panel-1">
+      <div class="welcome-hero">
+        <div class="welcome-icon">🎉</div>
+        <div class="welcome-title">Chào mừng đến PTI Business!</div>
+        <div class="welcome-sub">Cổng quản lý bảo hiểm nhóm dành cho HR — theo dõi bồi thường, quản lý thành viên và tái tục hợp đồng trong một nơi duy nhất.</div>
+        <button class="btn btn-primary btn-lg" onclick="goOb(2)">Bắt đầu thiết lập →</button>
+        <div style="font-size:12px;color:var(--text3);margin-top:12px">Mất khoảng 5 phút để hoàn thành</div>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card"><div class="feature-icon">📋</div><div><div class="feature-name">Bồi thường 48h</div><div class="feature-desc">Nộp và theo dõi claim real-time — AI OCR tự đọc hóa đơn</div></div></div>
+        <div class="feature-card"><div class="feature-icon">👥</div><div><div class="feature-name">Quản lý thành viên</div><div class="feature-desc">Thêm, sửa, xoá thành viên — upload Excel hàng loạt</div></div></div>
+        <div class="feature-card"><div class="feature-icon">📊</div><div><div class="feature-name">Analytics & Loss ratio</div><div class="feature-desc">Báo cáo drill-down theo phòng ban, quyền lợi, bệnh viện</div></div></div>
+        <div class="feature-card"><div class="feature-icon">🔄</div><div><div class="feature-name">Tái tục dễ dàng</div><div class="feature-desc">Xem đề xuất, đàm phán và ký hợp đồng điện tử</div></div></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Company -->
+    <div class="ob-panel" id="ob-panel-2">
+      <div class="ob-title">Xác nhận thông tin công ty</div>
+      <div class="ob-sub">PTI đã điền sẵn từ hồ sơ hợp đồng — hãy kiểm tra và cập nhật nếu có thay đổi.</div>
+      <div class="card">
+        <div class="fg"><label class="fl">Tên công ty</label><input class="fi" value="Công ty TNHH ABC"></div>
+        <div class="frow"><div class="fg"><label class="fl">Mã số thuế</label><input class="fi" value="0123456789"></div><div class="fg"><label class="fl">Ngành nghề</label><input class="fi" value="Công nghệ thông tin"></div></div>
+        <div class="fg"><label class="fl">Địa chỉ trụ sở</label><input class="fi" value="123 Nguyễn Huệ, Q.1, TP.HCM"></div>
+        <div class="frow"><div class="fg"><label class="fl">Email nhận thông báo PTI</label><input class="fi" value="hr@congtyabc.vn" type="email"></div><div class="fg"><label class="fl">Điện thoại liên hệ</label><input class="fi" value="028 3822 1234"></div></div>
+        <div style="background:rgba(0,180,160,.07);border:1px solid rgba(0,180,160,.2);border-radius:10px;padding:12px 14px;margin-top:4px;font-size:12px;color:var(--text2)">
+          <strong style="color:var(--teal)">Hợp đồng hiệu lực:</strong> BHG-2025-0042 · 487 thành viên · 01/01/2025 – 31/12/2025
+        </div>
+      </div>
+      <div class="ob-action-bar">
+        <button class="btn btn-secondary" onclick="goOb(1)">← Quay lại</button>
+        <button class="btn btn-primary" onclick="goOb(3)">Xác nhận & Tiếp tục →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: HRIS -->
+    <div class="ob-panel" id="ob-panel-3">
+      <div class="ob-title">Kết nối hệ thống HRIS</div>
+      <div class="ob-sub">Tự động đồng bộ danh sách nhân viên với PTI — nhân viên mới tự động được cập nhật bảo hiểm. <strong style="color:var(--text1)">Có thể bỏ qua</strong> và kết nối sau.</div>
+      <div class="hris-grid">
+        <div class="hris-card connected" onclick="selectHRIS(this)"><div class="hris-logo">🏢</div><div class="hris-name">VnResource</div><div class="hris-status" style="color:var(--green)">✓ Đã kết nối</div></div>
+        <div class="hris-card" onclick="selectHRIS(this)"><div class="hris-logo">🔵</div><div class="hris-name">SAP SuccessFactors</div><div class="hris-status">Nhấn để kết nối</div></div>
+        <div class="hris-card" onclick="selectHRIS(this)"><div class="hris-logo">🟠</div><div class="hris-name">Workday</div><div class="hris-status">Nhấn để kết nối</div></div>
+        <div class="hris-card" onclick="selectHRIS(this)"><div class="hris-logo">🟢</div><div class="hris-name">BambooHR</div><div class="hris-status">Nhấn để kết nối</div></div>
+        <div class="hris-card" onclick="selectHRIS(this)"><div class="hris-logo">📊</div><div class="hris-name">Google Sheets</div><div class="hris-status">Sync qua Google Workspace</div></div>
+        <div class="hris-card" onclick="selectHRIS(this)"><div class="hris-logo">📁</div><div class="hris-name">Upload Excel thủ công</div><div class="hris-status">Không cần kết nối</div></div>
+      </div>
+      <div id="hris-connected-msg" style="background:rgba(61,184,138,.08);border:1px solid rgba(61,184,138,.2);border-radius:10px;padding:12px 16px;margin-bottom:6px;font-size:12px;display:flex;gap:10px;align-items:center">
+        <span style="font-size:18px">✅</span>
+        <div>VnResource <strong style="color:var(--green)">đã kết nối</strong> — 487 nhân viên sẽ tự động đồng bộ hàng ngày lúc 02:00.</div>
+      </div>
+      <div class="ob-action-bar">
+        <button class="btn btn-secondary" onclick="goOb(2)">← Quay lại</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="goOb(4)">Bỏ qua</button>
+          <button class="btn btn-primary" onclick="goOb(4)">Lưu & Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Invite -->
+    <div class="ob-panel" id="ob-panel-4">
+      <div class="ob-title">Mời cộng sự HR</div>
+      <div class="ob-sub">Thêm những người cần truy cập portal — mỗi người có vai trò và quyền hạn riêng. <strong style="color:var(--text1)">Có thể bỏ qua</strong> và mời sau trong Settings.</div>
+      <div class="card">
+        <div class="card-title">Người dùng đã mời</div>
+        <div class="invite-row"><div class="invite-av" style="background:#534AB7">NL</div><div class="invite-info"><div class="invite-name">Nguyễn Thị Lan</div><div class="invite-email">lan.nt@abc.vn</div></div><span class="invite-role tag t-purple">HR Viewer</span><span class="tag t-amber">Chờ xác nhận</span></div>
+        <div class="invite-row"><div class="invite-av" style="background:#3B6D11">PK</div><div class="invite-info"><div class="invite-name">Phạm Văn Khoa</div><div class="invite-email">khoa.pv@abc.vn</div></div><span class="invite-role tag t-purple">Claim Only</span><span class="tag t-amber">Chờ xác nhận</span></div>
+        <div class="div"></div>
+        <div class="card-title">Mời thêm</div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Email</label><input class="fi" placeholder="colleague@company.vn"></div>
+          <div class="fg"><label class="fl">Vai trò</label>
+            <select class="fi" style="-webkit-appearance:none;cursor:pointer"><option>HR Admin</option><option>HR Viewer</option><option>Claim Only</option><option>Finance</option></select>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm">+ Thêm người khác</button>
+        <button class="btn btn-primary btn-sm" style="margin-left:8px">Gửi lời mời</button>
+      </div>
+      <div class="ob-action-bar">
+        <button class="btn btn-secondary" onclick="goOb(3)">← Quay lại</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="goOb(5)">Bỏ qua</button>
+          <button class="btn btn-primary" onclick="goOb(5)">Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Tour -->
+    <div class="ob-panel" id="ob-panel-5">
+      <div class="ob-title">Tour hướng dẫn nhanh</div>
+      <div class="ob-sub">Tìm hiểu các tính năng chính trong 2 phút — hoặc bỏ qua và tự khám phá.</div>
+      <div class="card">
+        <div class="card-title">Checklist khởi đầu</div>
+        <div class="ob-check-row" onclick="toggleOBCheck(this)"><div class="ob-check-circle done"></div><div class="ob-check-text"><div class="ob-check-title">Xem dashboard tổng quan</div><div class="ob-check-sub">Nắm loss ratio, số claim, thành viên hiện tại</div></div><span class="ob-check-action">Đã xong ✓</span></div>
+        <div class="ob-check-row" onclick="toggleOBCheck(this)"><div class="ob-check-circle done"></div><div class="ob-check-text"><div class="ob-check-title">Nộp hồ sơ bồi thường đầu tiên</div><div class="ob-check-sub">Thử nộp claim qua wizard 4 bước</div></div><span class="ob-check-action">Thử ngay →</span></div>
+        <div class="ob-check-row" onclick="toggleOBCheck(this)"><div class="ob-check-circle"></div><div class="ob-check-text"><div class="ob-check-title">Xem danh sách thành viên</div><div class="ob-check-sub">Kiểm tra thông tin 487 thành viên hiện tại</div></div><span class="ob-check-action">Xem ngay →</span></div>
+        <div class="ob-check-row" onclick="toggleOBCheck(this)"><div class="ob-check-circle"></div><div class="ob-check-text"><div class="ob-check-title">Khám phá Analytics drill-down</div><div class="ob-check-sub">Click vào biểu đồ để xem chi tiết theo phòng ban</div></div><span class="ob-check-action">Khám phá →</span></div>
+        <div class="ob-check-row" onclick="toggleOBCheck(this)"><div class="ob-check-circle"></div><div class="ob-check-text"><div class="ob-check-title">Thiết lập thông báo</div><div class="ob-check-sub">Cấu hình nhận nhắc nhở claim, SLA, hợp đồng</div></div><span class="ob-check-action">Cài đặt →</span></div>
+        <div class="ob-check-row" style="border:none" onclick="toggleOBCheck(this)"><div class="ob-check-circle"></div><div class="ob-check-text"><div class="ob-check-title">Tải app mobile PTI Business</div><div class="ob-check-sub">Check claim mọi lúc mọi nơi trên điện thoại</div></div><span class="ob-check-action">Tải về →</span></div>
+      </div>
+      <div style="text-align:center;padding:16px 0">
+        <button class="btn btn-primary btn-lg" onclick="launchTour()">🎯  Bắt đầu tour hướng dẫn (2 phút)</button>
+        <div style="font-size:12px;color:var(--text3);margin-top:10px;cursor:pointer" onclick="goOb(6)">Bỏ qua, tự khám phá →</div>
+      </div>
+    </div>
+
+    <!-- Step 6: Done -->
+    <div class="ob-panel" id="ob-panel-6">
+      <div class="ob-done">
+        <div class="ob-done-ring">🚀</div>
+        <div style="font-size:24px;font-weight:600;letter-spacing:-.5px;margin-bottom:8px">Thiết lập hoàn tất!</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.7;max-width:440px;margin:0 auto 28px">PTI Business đã sẵn sàng. Mọi thứ bạn cần để quản lý bảo hiểm nhóm đều ở đây.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:500px;margin:0 auto 28px;text-align:left">
+          <div class="feature-card" style="background:rgba(0,180,160,.07);border-color:rgba(0,180,160,.2)"><div class="feature-icon">✅</div><div><div class="feature-name" style="color:var(--teal)">Thông tin công ty</div><div class="feature-desc">Đã xác nhận</div></div></div>
+          <div class="feature-card" style="background:rgba(61,184,138,.07);border-color:rgba(61,184,138,.2)"><div class="feature-icon">🔗</div><div><div class="feature-name" style="color:var(--green)">VnResource</div><div class="feature-desc">Đã kết nối</div></div></div>
+          <div class="feature-card" style="background:rgba(124,106,247,.07);border-color:rgba(124,106,247,.2)"><div class="feature-icon">👥</div><div><div class="feature-name" style="color:var(--purple)">2 cộng sự</div><div class="feature-desc">Đã mời</div></div></div>
+          <div class="feature-card" style="background:rgba(245,166,35,.07);border-color:rgba(245,166,35,.2)"><div class="feature-icon">🔔</div><div><div class="feature-name" style="color:var(--amber)">Thông báo</div><div class="feature-desc">Đã cấu hình</div></div></div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="sw('settings')">Vào Dashboard →</button>
+      </div>
+    </div>
+
+  </div><!-- /ob-main -->
+</div><!-- /grid -->
+</div><!-- /screen-onboarding -->
+
+<!-- TOUR OVERLAY -->
+<div class="tour-overlay" id="tour-overlay">
+  <div class="tour-card">
+    <div class="tour-step-indicator" id="tour-dots"></div>
+    <div class="tour-icon" id="tour-icon">📋</div>
+    <div class="tour-title" id="tour-title">Dashboard tổng quan</div>
+    <div class="tour-desc" id="tour-desc">Mọi thứ bạn cần nắm trong một màn hình — số claim đang xử lý, loss ratio, cảnh báo SLA, và biểu đồ utilization theo quyền lợi.</div>
+    <div class="tour-footer">
+      <div class="tour-skip" onclick="closeTour()">Bỏ qua tour</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" id="tour-prev" onclick="tourNav(-1)">←</button>
+        <button class="btn btn-primary btn-sm" id="tour-next" onclick="tourNav(1)">Tiếp →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SCREEN SWITCHER ──
+function sw(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('screen-'+id).classList.add('on');
+  const map={settings:0,mobile:1,onboarding:2};
+  if(map[id]!==undefined)document.querySelectorAll('.mode-tab')[map[id]].classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// ── SETTINGS PANEL ──
+function showSP(id){
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sn-item').forEach(i=>i.classList.remove('on'));
+  document.getElementById('sp-'+id).classList.add('on');
+  document.querySelectorAll('.sn-item').forEach(i=>{if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+id+"'"))i.classList.add('on');});
+}
+function selectTFA(el){document.querySelectorAll('.tfa-method').forEach(m=>m.classList.remove('selected'));el.classList.add('selected');}
+
+// ── PERMISSION MATRIX ──
+const perms=[
+  ['Dashboard tổng quan',true,true,false,true],
+  ['Danh sách thành viên',true,true,false,false],
+  ['Thêm / Xoá thành viên',true,false,false,false],
+  ['Xem bồi thường',true,true,true,false],
+  ['Nộp hồ sơ bồi thường',true,false,true,false],
+  ['Analytics & Báo cáo',true,true,false,true],
+  ['Tái tục hợp đồng',true,false,false,false],
+  ['Xem phí & thanh toán',true,false,false,true],
+  ['Quản lý người dùng',true,false,false,false],
+  ['API & Tích hợp',true,false,false,false],
+];
+(function buildPerm(){
+  const m=document.getElementById('perm-matrix');
+  if(!m)return;
+  perms.forEach(([name,...states])=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:180px repeat(4,1fr);gap:0;align-items:center';
+    const label=document.createElement('div');label.className='perm-row-label';label.textContent=name;row.appendChild(label);
+    states.forEach((on,i)=>{
+      const cell=document.createElement('div');cell.className='perm-cell';
+      const check=document.createElement('div');
+      if(i===0){check.className='perm-check locked';}
+      else{check.className='perm-check'+(on?' on':'');check.onclick=()=>check.classList.toggle('on');}
+      cell.appendChild(check);row.appendChild(cell);
+    });
+    m.appendChild(row);
+  });
+})();
+
+// ── MOBILE ──
+function showMobile(id,btn){
+  document.querySelectorAll('.m-screen').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('m-'+id);if(el)el.classList.add('on');
+  if(btn){document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+}
+function setMobileNav(el){document.querySelectorAll('.m-nav-item').forEach(n=>n.classList.remove('on'));el.classList.add('on');}
+
+// ── ONBOARDING ──
+let obCur=1;
+const obProg=[0,16,33,50,66,83,100];
+function goOb(n){
+  document.querySelectorAll('.ob-panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('ob-panel-'+n).classList.add('on');
+  for(let i=1;i<=6;i++){
+    const c=document.getElementById('obs'+i);
+    const t=document.getElementById('obt'+i);
+    if(i<n){c.className='ob-step-num done';c.textContent='';}
+    else if(i===n){c.className='ob-step-num active';c.textContent=i;t.className='ob-step-title active';}
+    else{c.className='ob-step-num future';c.textContent=i;t.className='ob-step-title future';}
+  }
+  obCur=n;
+  document.getElementById('ob-prog').style.width=obProg[n-1]+'%';
+  document.getElementById('ob-prog-label').textContent='Bước '+n+'/6 — '+obProg[n-1]+'%';
+  document.querySelectorAll('.ob-step').forEach((s,i)=>{s.classList.toggle('on',i===n-1);});
+}
+function toggleOBCheck(el){el.querySelector('.ob-check-circle').classList.toggle('done');}
+function selectHRIS(el){document.querySelectorAll('.hris-card').forEach(c=>{if(!c.classList.contains('connected'))c.classList.remove('selected')});if(!el.classList.contains('connected'))el.classList.add('selected');}
+
+// ── TOUR ──
+const tourSteps=[
+  {icon:'📊',title:'Dashboard tổng quan',desc:'Nắm toàn bộ tình hình — loss ratio, claim đang xử lý, cảnh báo SLA và biểu đồ utilization trong một màn hình.'},
+  {icon:'📋',title:'Quản lý bồi thường',desc:'Xem và nộp hồ sơ claim. AI OCR tự đọc hóa đơn, timeline real-time, và cảnh báo khi sắp quá 48h SLA.'},
+  {icon:'👥',title:'Quản lý thành viên',desc:'Thêm, sửa, xoá thành viên dễ dàng. Upload Excel hàng loạt cho onboarding mới. Theo dõi utilization từng người.'},
+  {icon:'📈',title:'Analytics drill-down',desc:'Click vào bất kỳ biểu đồ nào để xem chi tiết — theo phòng ban, quyền lợi, bệnh viện, hoặc cá nhân.'},
+  {icon:'🔄',title:'Tái tục hợp đồng',desc:'Xem đề xuất PTI, đàm phán điều khoản trực tiếp, và ký hợp đồng điện tử — không cần gặp mặt.'},
+];
+let tourCur=0;
+function launchTour(){
+  tourCur=0;renderTour();
+  document.getElementById('tour-overlay').classList.add('on');
+}
+function renderTour(){
+  const t=tourSteps[tourCur];
+  document.getElementById('tour-icon').textContent=t.icon;
+  document.getElementById('tour-title').textContent=t.title;
+  document.getElementById('tour-desc').textContent=t.desc;
+  const dots=document.getElementById('tour-dots');
+  dots.innerHTML=tourSteps.map((_,i)=>`<div class="tour-dot${i===tourCur?' on':''}"></div>`).join('');
+  document.getElementById('tour-prev').style.opacity=tourCur===0?'0.3':'1';
+  document.getElementById('tour-next').textContent=tourCur===tourSteps.length-1?'Hoàn tất ✓':'Tiếp →';
+}
+function tourNav(dir){
+  tourCur+=dir;
+  if(tourCur<0)tourCur=0;
+  if(tourCur>=tourSteps.length){closeTour();goOb(6);return;}
+  renderTour();
+}
+function closeTour(){document.getElementById('tour-overlay').classList.remove('on');}
+document.getElementById('tour-overlay').addEventListener('click',function(e){if(e.target===this)closeTour();});
+</script>
+</body>
+</html>
